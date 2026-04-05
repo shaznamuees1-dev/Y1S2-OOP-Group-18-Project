@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search Results</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .item-card {
+      margin: 15px 0;
+    }
+    .item-image {
+      height: 150px;
+      object-fit: cover;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+    }
+    .item-details {
+      text-align: center;
+      margin-top: 10px;
+    }
+    .sort-label {
+      margin-right: 8px;
+      font-weight: 500;
+    }
+    @media (max-width: 576px) {
+      .sort-label {
+        display: block;
+        margin-bottom: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header-container">
+  <!-- Header.html: Modular Header Component with Colored Buttons and White Text -->
+
+  <!-- Bootstrap CSS (if not already present) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    /* Custom header button styles for colored backgrounds and white text */
+    .header-btn {
+      color: #fff !important;
+    }
+    #cart-btn { background-color: #0d6efd; border-color: #0d6efd; }
+    #login-btn { background-color: #198754; border-color: #198754; }
+    #register-btn { background-color: #0d6efd; border-color: #0d6efd; }
+    #account-btn { background-color: #0dcaf0; border-color: #0dcaf0; color: #fff !important; }
+    #logout-btn { background-color: #dc3545; border-color: #dc3545; }
+    #cart-btn:hover, #register-btn:hover, #login-btn:hover, #account-btn:hover, #logout-btn:hover {
+      opacity: 0.85;
+    }
+  </style>
+
+  <header id="main-header"></header>
+
+  <script>
+    // Modular Header Rendering Function
+    function renderHeader() {
+      const header = document.getElementById('main-header');
+      header.innerHTML = `
+    <nav class="navbar navbar-expand-lg navbar-light bg-light px-4">
+      <a class="navbar-brand" href="/">Pusthaka</a>
+      <div class="collapse navbar-collapse">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0" id="header-buttons">
+          <li class="nav-item">
+            <button class="btn header-btn mx-1" id="cart-btn">Cart</button>
+          </li>
+          <li class="nav-item" id="login-item">
+            <button class="btn header-btn mx-1" id="login-btn">Login</button>
+          </li>
+          <li class="nav-item" id="register-item">
+            <button class="btn header-btn mx-1" id="register-btn">Register</button>
+          </li>
+          <li class="nav-item d-none" id="account-item">
+            <button class="btn header-btn mx-1" id="account-btn">My Account</button>
+          </li>
+          <li class="nav-item d-none" id="logout-item">
+            <button class="btn header-btn mx-1" id="logout-btn">Logout</button>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  `;
+
+      // Button event listeners
+      document.getElementById('cart-btn').onclick = () => location.href = '/cart';
+      document.getElementById('login-btn').onclick = () => location.href = '/customerlogin';
+      document.getElementById('register-btn').onclick = () => location.href = '/register';
+      document.getElementById('account-btn').onclick = () => location.href = '/myaccount';
+      document.getElementById('logout-btn').onclick = () => {
+        fetch('/logout', { method: 'GET', credentials: 'include' })
+                .then(() => location.reload());
+      };
+
+      // Check login status
+      fetch('/checklogin', { method: 'GET', credentials: 'include' })
+              .then(res => res.text())
+              .then(status => {
+                if (status.trim() === 'customer') {
+                  // Hide Login/Register, show Account/Logout
+                  document.getElementById('login-item').classList.add('d-none');
+                  document.getElementById('register-item').classList.add('d-none');
+                  document.getElementById('account-item').classList.remove('d-none');
+                  document.getElementById('logout-item').classList.remove('d-none');
+                } else {
+                  // Show Login/Register, hide Account/Logout
+                  document.getElementById('login-item').classList.remove('d-none');
+                  document.getElementById('register-item').classList.remove('d-none');
+                  document.getElementById('account-item').classList.add('d-none');
+                  document.getElementById('logout-item').classList.add('d-none');
+                }
+              });
+    }
+
+    // Call renderHeader() on page load
+    document.addEventListener('DOMContentLoaded', renderHeader);
+  </script>
+</div>
+
+<div class="container">
+  <h1 class="my-4">Search Results</h1>
+  <!-- Search Box and Sort -->
+  <form id="search-form" class="mb-4">
+    <div class="input-group">
+      <input type="text" id="search-input" class="form-control" placeholder="Search for items..." aria-label="Search">
+      <button type="submit" class="btn btn-primary">Search</button>
+    </div>
+    <div class="mt-2 d-flex align-items-center">
+      <label for="sort-select" class="sort-label">Sort by:</label>
+      <select id="sort-select" class="form-select w-auto" style="min-width:120px;">
+        <option value="">None</option>
+        <option value="price">Price</option>
+      </select>
+    </div>
+  </form>
+  <div id="results-grid" class="row row-cols-1 row-cols-sm-2 row-cols-md-4"></div>
+</div>
+
+<script>
+  // Utility function to fetch query parameters from the URL
+  function getQueryParameter(name) {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get(name);
+  }
+
+  // Update the sort dropdown based on the current URL
+  function setSortDropdownValue() {
+    const sort = getQueryParameter('sort');
+    document.getElementById('sort-select').value = sort === 'price' ? 'price' : '';
+  }
+
+  // Function to handle the search form submission
+  document.getElementById('search-form').addEventListener('submit', function(event) {
+    event.preventDefault();
+    const searchQuery = document.getElementById('search-input').value.trim();
+    const sortValue = document.getElementById('sort-select').value;
+    if (searchQuery) {
+      let url = `/search?q=${encodeURIComponent(searchQuery)}`;
+      if (sortValue) {
+        url += `&sort=${encodeURIComponent(sortValue)}`;
+      }
+      window.location.href = url;
+    }
+  });
+
+  // Function to handle sort selection change
+  document.getElementById('sort-select').addEventListener('change', function(event) {
+    const searchQuery = document.getElementById('search-input').value.trim() || getQueryParameter('q') || '';
+    const sortValue = event.target.value;
+    if (searchQuery) {
+      let url = `/search?q=${encodeURIComponent(searchQuery)}`;
+      if (sortValue) {
+        url += `&sort=${encodeURIComponent(sortValue)}`;
+      }
+      window.location.href = url;
+    }
+  });
+
+  // Function to fetch search results and render them
+  async function fetchSearchResults() {
+    const searchQuery = getQueryParameter('q');
+    const sortValue = getQueryParameter('sort');
+    if (!searchQuery) {
+      document.getElementById('results-grid').innerHTML = '<p>No search query provided.</p>';
+      return;
+    }
+
+    // Pre-fill the search box and sort dropdown with the current values
+    document.getElementById('search-input').value = searchQuery;
+    setSortDropdownValue();
+
+    try {
+      let endpoint = `/api/getsearchitems?q=${encodeURIComponent(searchQuery)}`;
+      if (sortValue) {
+        endpoint += `&sort=${encodeURIComponent(sortValue)}`;
+      } else {
+        endpoint += `&sort=null`;
+      }
+
+      const response = await fetch(endpoint);
+      const data = await response.json();
+
+      const resultsGrid = document.getElementById('results-grid');
+      resultsGrid.innerHTML = '';
+
+      Object.values(data).forEach(item => {
+        const col = document.createElement('div');
+        col.className = 'col item-card';
+        col.innerHTML = `
+            <div class="card">
+              <img src="${item.image_url}" alt="${item.item_name}" class="card-img-top item-image">
+              <div class="card-body item-details">
+                <h5 class="card-title">${item.item_name}</h5>
+                <p class="card-text">LKR ${item.price}</p>
+                <a href="/item?itemID=${item.item_id}" class="btn btn-primary">View Item</a>
+              </div>
+            </div>
+          `;
+        resultsGrid.appendChild(col);
+      });
+    } catch (error) {
+      console.error('Error fetching search results:', error);
+      document.getElementById('results-grid').innerHTML = '<p>Failed to load search results.</p>';
+    }
+  }
+
+  // Fetch and display search results on page load
+  document.addEventListener('DOMContentLoaded', fetchSearchResults);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

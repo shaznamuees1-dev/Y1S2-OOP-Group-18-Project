@@ -1,0 +1,20 @@
+{
+  "1": {
+    "user_name": "admin",
+    "user_role": "administrator",
+    "phone": "0000000000",
+    "employee_ID": "BE001",
+    "first_name": "Web",
+    "last_name": "Administrator",
+    "email": "example@example.com"
+  },
+  "2": {
+    "user_name": "ravindu",
+    "user_role": "administrator",
+    "phone": "0000000000",
+    "employee_ID": "BE001",
+    "first_name": "Web",
+    "last_name": "Administrator",
+    "email": "example@example.com"
+  }
+}

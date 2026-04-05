@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Management Portal</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 250px;
+      background-color: #2c3e50;
+      color: white;
+      padding: 20px 0;
+      height: 100vh;
+      position: fixed;
+    }
+
+    .sidebar-header {
+      padding: 0 20px 20px 20px;
+      border-bottom: 1px solid #34495e;
+      text-align: center;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+      padding: 20px 0;
+    }
+
+    .sidebar-menu li {
+      padding: 10px 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .sidebar-menu li:hover, .sidebar-menu li.active {
+      background-color: #34495e;
+    }
+
+    .sidebar-menu li.active {
+      border-left: 5px solid #3498db;
+    }
+
+    .content-container {
+      flex: 1;
+      margin-left: 250px;
+      padding: 20px;
+      width: calc(100% - 250px);
+    }
+
+    .content {
+      display: none;
+      animation: fadeIn 0.5s;
+    }
+
+    .content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 16px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 12px;
+      border: 1px solid #ddd;
+    }
+
+    th {
+      background-color: #f4f4f4;
+      font-weight: bold;
+    }
+
+    form {
+      background-color: #f8f8f8;
+      padding: 20px;
+      border-radius: 5px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="email"],
+    input[type="tel"],
+    select {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 15px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+
+    button, .button {
+      background-color: #3498db;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover, .button:hover {
+      background-color: #2980b9;
+    }
+
+    .delete-btn {
+      background-color: #e74c3c;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    .delete-btn:hover {
+      background-color: #c0392b;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    #responseMessage {
+      margin-top: 20px;
+      padding: 10px;
+      border-radius: 5px;
+    }
+
+    .success {
+      background-color: #d4edda;
+      color: #155724;
+    }
+
+    .error {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      color: #2c3e50;
+    }
+
+    .logout-container {
+      position: absolute;
+      bottom: 20px;
+      width: 100%;
+      text-align: center;
+    }
+
+    #logoutBtn {
+      width: 90%;
+      margin: 0 auto;
+      background-color: #e74c3c;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    #logoutBtn:hover {
+      background-color: #c0392b;
+    }
+
+    /* Modal overlay and popup centering */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      z-index: 10000;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      width: 100vw;
+      background: rgba(0,0,0,0.4);
+    }
+    .popup-modal {
+      position: fixed;
+      z-index: 10001;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: transparent;
+      width: 100%;
+      height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .popup-modal.active {
+      display: flex;
+    }
+    .popup-modal form {
+      box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+      background: #f8f8f8;
+      border-radius: 8px;
+      padding: 28px;
+      max-width: 600px;
+      margin: 0 auto;
+      z-index: 10001;
+    }
+  </style>
+</head>
+<body>
+<!-- Modal overlay -->
+<div class="modal-overlay" id="modalOverlay"></div>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-header">
+    <h2>Management Portal</h2>
+  </div>
+  <ul class="sidebar-menu">
+    <li data-target="dashboard" class="active">Dashboard</li>
+    <li data-target="users">Manage Users</li>
+    <li data-target="new-user">Add New User</li>
+    <li data-target="orders">Manage Orders</li>
+    <li id="manageInventorySidebar">Manage Inventory</li>
+    <li data-target="change-password">Change Password</li>
+  </ul>
+  <div class="logout-container">
+    <button id="logoutBtn" class="button">Logout</button>
+  </div>
+</div>
+
+<div class="content-container">
+  <!-- Dashboard -->
+  <div id="dashboard" class="content active">
+    <h1>Dashboard</h1>
+    <div style="margin-top: 20px; display: flex; gap: 20px;">
+      <div style="flex: 1; background-color: #3498db; color: white; padding: 20px; border-radius: 5px; text-align: center;">
+        <h2 id="usersCount">0</h2>
+        <p>Total Users</p>
+      </div>
+      <div style="flex: 1; background-color: #2ecc71; color: white; padding: 20px; border-radius: 5px; text-align: center;">
+        <h2 id="ordersCount">0</h2>
+        <p>Total Orders</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Users List -->
+  <div id="users" class="content">
+    <h1>Users List</h1>
+    <table>
+      <thead>
+      <tr>
+        <th>Full Name</th>
+        <th>Username</th>
+        <th>Role</th>
+        <th>Phone</th>
+        <th>Employee ID</th>
+        <th>Email</th>
+        <th>Action</th>
+      </tr>
+      </thead>
+      <tbody id="user-table-body">
+      </tbody>
+    </table>
+  </div>
+
+  <!-- New User -->
+  <div id="new-user" class="content">
+    <h1>Add New User</h1>
+    <form id="newUserForm">
+      <div class="form-group">
+        <label for="empID">Employee ID:</label>
+        <input type="text" id="empID" name="empID" required/>
+      </div>
+      <div class="form-group">
+        <label for="userName">Username:</label>
+        <input type="text" id="userName" name="userName" required/>
+      </div>
+      <div class="form-group">
+        <label for="firstName">First Name:</label>
+        <input type="text" id="firstName" name="firstName" required/>
+      </div>
+      <div class="form-group">
+        <label for="lastName">Last Name:</label>
+        <input type="text" id="lastName" name="lastName" required/>
+      </div>
+      <div class="form-group">
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" required/>
+      </div>
+      <div class="form-group">
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" required/>
+      </div>
+      <div class="form-group">
+        <label for="phone">Phone:</label>
+        <input type="tel" id="phone" name="phone" required/>
+      </div>
+      <div class="form-group">
+        <label for="role">Select role:</label>
+        <select id="role" name="role">
+          <option value="administrator">Administrator</option>
+          <option value="supervisor">Supervisor</option>
+          <option value="manager">Manager</option>
+          <option value="store_handler">Store handler</option>
+        </select>
+      </div>
+      <button type="submit">Submit</button>
+    </form>
+    <div id="newUserResponse"></div>
+  </div>
+
+  <!-- Orders -->
+  <div id="orders" class="content">
+    <h1>Orders List</h1>
+    <table>
+      <thead>
+      <tr>
+        <th>Order ID</th>
+        <th>Customer ID</th>
+        <th>Order Date</th>
+        <th>Item Count</th>
+        <th>Status</th>
+        <th>Payment Status</th>
+        <th>Action</th>
+      </tr>
+      </thead>
+      <tbody id="order-table-body">
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Manage order Popup -->
+  <div id="manageOrderPopup" class="popup-modal">
+    <form id="manageOrderForm" autocomplete="off">
+      <h2>Manage Order</h2>
+      <label for="orderID">Order ID:</label>
+      <input type="text" id="orderID" name="orderID" readonly>
+      <label for="customerID">Customer ID:</label>
+      <input type="text" id="customerID" name="customerID" readonly>
+      <label for="orderDate">Order Date:</label>
+      <input type="text" id="orderDate" name="orderDate" readonly>
+      <label for="itemCount">Item Count:</label>
+      <input type="text" id="itemCount" name="itemCount" readonly>
+      <label for="status">Status:</label>
+      <select id="status" name="status">
+        <option value="Pending">Pending</option>
+        <option value="Processing">Processing</option>
+        <option value="Shipped">Shipped</option>
+        <option value="Completed">Completed</option>
+        <option value="Cancelled">Cancelled</option>
+      </select>
+      <button type="submit">Submit</button>
+      <button type="button" onclick="closePopup('manageOrderPopup')">Close</button>
+    </form>
+  </div>
+
+  <!-- Manage Shipment Popup -->
+  <div id="manageShipmentPopup" class="popup-modal">
+    <form id="manageShipmentForm" autocomplete="off">
+      <h2>Manage Shipment</h2>
+      <div id="shipmentDetails"></div>
+      <label for="statusField">Status:</label>
+      <input type="text" id="statusField" name="statusField" readonly>
+      <label for="trackingCode">Tracking Code:</label>
+      <input type="text" id="trackingCode" name="trackingCode">
+      <button type="submit" id="shipBtn">Ship</button>
+      <button type="button" onclick="closePopup('manageShipmentPopup')">Close</button>
+    </form>
+  </div>
+
+  <!-- Change Password -->
+  <div id="change-password" class="content">
+    <h1>Change Password</h1>
+    <form id="changePasswordForm">
+      <div class="form-group">
+        <label for="currentPassword">Current Password</label>
+        <input type="password" id="currentPassword" name="currentPassword" required>
+      </div>
+      <div class="form-group">
+        <label for="newPassword">New Password</label>
+        <input type="password" id="newPassword" name="newPassword" required>
+      </div>
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <input type="password" id="confirmPassword" name="confirmPassword" required>
+      </div>
+      <button type="button" id="changePasswordBtn">Submit</button>
+    </form>
+    <div id="responseMessage"></div>
+  </div>
+</div>
+
+<script>
+  // Capitalize first letter helper
+  function capitalizeFirstLetter(str) {
+    if (!str) return '';
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  }
+
+  // Navigation functionality
+  document.querySelectorAll('.sidebar-menu li').forEach(item => {
+    // Add special case for Manage Inventory
+    if (item.id === 'manageInventorySidebar') {
+      item.addEventListener('click', function() {
+        window.location.href = '/mp/inventory';
+      });
+    } else {
+      item.addEventListener('click', function() {
+        document.querySelectorAll('.sidebar-menu li').forEach(i => i.classList.remove('active'));
+        document.querySelectorAll('.content').forEach(section => section.classList.remove('active'));
+        this.classList.add('active');
+        const target = this.getAttribute('data-target');
+        document.getElementById(target).classList.add('active');
+      });
+    }
+  });
+
+  // Users functionality
+  async function fetchUsers() {
+    try {
+      const response = await fetch('/api/mp/viewusers');
+      const users = await response.json();
+      const userTableBody = document.getElementById('user-table-body');
+      userTableBody.innerHTML = '';
+      let count = 0;
+      for (const id in users) {
+        count++;
+        const user = users[id];
+        const capitalizedRole = user.user_role.charAt(0).toUpperCase() + user.user_role.slice(1);
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${user.first_name} ${user.last_name}</td>
+            <td>${user.user_name}</td>
+            <td>${capitalizedRole}</td>
+            <td>${user.phone}</td>
+            <td>${user.employee_ID}</td>
+            <td>${user.email}</td>
+            <td><button class="delete-btn" onclick="deleteUser('${user.user_name}')">Delete</button></td>
+          `;
+        userTableBody.appendChild(row);
+      }
+      document.getElementById('usersCount').textContent = count;
+    } catch (error) {
+      console.error('Error fetching users:', error);
+    }
+  }
+
+  async function deleteUser(userName) {
+    try {
+      const response = await fetch(`/api/mp/deleteuser?userName=${userName}`, { method: 'GET' });
+      if (response.ok) {
+        alert(`User ${userName} deleted successfully.`);
+        fetchUsers();
+      } else {
+        alert(`Failed to delete user ${userName}.`);
+      }
+    } catch (error) {
+      console.error('Error deleting user:', error);
+    }
+  }
+
+  // Orders functionality
+  async function fetchOrders() {
+    try {
+      const response = await fetch('/api/mp/vieworders');
+      const orders = await response.json();
+      const tableBody = document.getElementById('order-table-body');
+      tableBody.innerHTML = '';
+      let count = 0;
+      Object.keys(orders).forEach((key) => {
+        count++;
+        const order = orders[key];
+        const row = document.createElement('tr');
+        row.dataset.orderId = order.order_ID;
+        row.dataset.customerId = order.customer_ID;
+        row.dataset.orderDate = order.order_date;
+        row.dataset.itemCount = order.item_count;
+        row.dataset.status = order.status;
+        const capitalizedStatus = order.status?.charAt(0).toUpperCase() + order.status?.slice(1) || 'N/A';
+        const capitalizedPaymentStatus = order.payment_status?.charAt(0).toUpperCase() + order.payment_status?.slice(1) || 'N/A';
+        row.innerHTML = `
+        <td>${order.order_ID}</td>
+        <td>${order.customer_ID}</td>
+        <td>${order.order_date}</td>
+        <td>${order.item_count}</td>
+        <td>${capitalizedStatus}</td>
+        <td>${capitalizedPaymentStatus}</td>
+        <td>
+          <button onclick="manageOrder('${order.order_ID}')">Manage Order</button>
+          <button onclick="manageShipment('${order.order_ID}', '${order.status}')">Manage Shipment</button>
+        </td>
+      `;
+        tableBody.appendChild(row);
+      });
+      document.getElementById('ordersCount').textContent = count;
+    } catch (error) {
+      console.error('Error fetching orders:', error);
+      alert('Failed to fetch orders. Please check the console for more details.');
+    }
+  }
+
+  async function deleteOrder(orderID) {
+    try {
+      const response = await fetch(`/api/mp/deleteorder?orderID=${orderID}`, { method: 'GET' });
+      if (response.ok) {
+        alert(`Order ${orderID} deleted successfully.`);
+        fetchOrders();
+      } else {
+        alert(`Failed to delete order ${orderID}.`);
+      }
+    } catch (error) {
+      console.error('Error deleting order:', error);
+    }
+  }
+
+  document.getElementById('changePasswordBtn').addEventListener('click', function() {
+    const currentPassword = document.getElementById('currentPassword').value;
+    const newPassword = document.getElementById('newPassword').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+    const responseMessage = document.getElementById('responseMessage');
+    responseMessage.textContent = '';
+    responseMessage.className = '';
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      responseMessage.textContent = 'All fields are required.';
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      responseMessage.textContent = 'New password and confirm password do not match.';
+      return;
+    }
+    const requestData = new URLSearchParams();
+    requestData.append('currentPassword', currentPassword);
+    requestData.append('newPassword', newPassword);
+    fetch('/api/mp/changepassword', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: requestData.toString(),
+    })
+            .then(response => response.json())
+            .then(data => {
+              responseMessage.textContent = data.message;
+            })
+            .catch(error => {
+              console.error('Error:', error);
+              responseMessage.textContent = 'An error occurred. Please try again later.';
+              responseMessage.className = 'error';
+            });
+  });
+
+  document.getElementById('newUserForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formData = new FormData(this);
+    const userData = new URLSearchParams(formData);
+    fetch('/api/mp/newuser', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: userData.toString(),
+    })
+            .then(response => response.json())
+            .then(data => {
+              const responseElement = document.getElementById('newUserResponse');
+              responseElement.textContent = data.message || 'User created successfully';
+              responseElement.className = data.success ? 'success' : 'error';
+              if (data.success) {
+                document.getElementById('newUserForm').reset();
+                fetchUsers();
+              }
+            })
+            .catch(error => {
+              console.error('Error:', error);
+              const responseElement = document.getElementById('newUserResponse');
+              responseElement.textContent = 'An error occurred. Please try again later.';
+              responseElement.className = 'error';
+            });
+  });
+
+  document.getElementById('logoutBtn').addEventListener('click', function() {
+    window.location.href = '/logout';
+  });
+
+  // Overlay helpers
+  function openOverlay() {
+    document.getElementById('modalOverlay').style.display = 'block';
+  }
+  function closeOverlay() {
+    document.getElementById('modalOverlay').style.display = 'none';
+  }
+
+  function openPopup(popupId) {
+    document.querySelectorAll('.popup-modal').forEach(p => p.classList.remove('active'));
+    openOverlay();
+    document.getElementById(popupId).classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  function closePopup(popupId) {
+    document.getElementById(popupId).classList.remove('active');
+    closeOverlay();
+    document.body.style.overflow = '';
+  }
+
+  // Manage Order: auto-select status, show popup centered and block background
+  async function manageOrder(orderID) {
+    const row = document.querySelector(`[data-order-id="${orderID}"]`);
+    document.getElementById('orderID').value = orderID;
+    document.getElementById('customerID').value = row.dataset.customerId;
+    document.getElementById('orderDate').value = row.dataset.orderDate;
+    document.getElementById('itemCount').value = row.dataset.itemCount;
+    const statusDropdown = document.getElementById('status');
+    const statusValue = (row.dataset.status || '').toLowerCase();
+    let found = false;
+    for (let i = 0; i < statusDropdown.options.length; i++) {
+      if (statusDropdown.options[i].value.toLowerCase() === statusValue) {
+        statusDropdown.selectedIndex = i;
+        found = true;
+        break;
+      }
+    }
+    if (!found) statusDropdown.selectedIndex = 0;
+    openPopup('manageOrderPopup');
+    const form = document.getElementById('manageOrderForm');
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const formData = new URLSearchParams();
+      formData.append('orderID', orderID);
+      formData.append('status', statusDropdown.value);
+      await fetch('/api/mp/changeorderstatus', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: formData.toString(),
+      });
+      alert('Order status updated successfully!');
+      form.reset();
+      fetchOrders();
+      closePopup('manageOrderPopup');
+    };
+  }
+
+  // Manage Shipment with status capitalization
+  async function manageShipment(orderID, currentStatus) {
+    const popup = document.getElementById('manageShipmentPopup');
+    const statusField = document.getElementById('statusField');
+    const trackingCodeInput = document.getElementById('trackingCode');
+    const shipBtn = document.getElementById('shipBtn');
+    statusField.value = '';
+    trackingCodeInput.value = '';
+    statusField.disabled = false;
+    trackingCodeInput.disabled = false;
+    shipBtn.disabled = false;
+
+    try {
+      const response = await fetch(`/api/ship/shipmentstatus?order_id=${orderID}`);
+      const data = await response.json();
+      // Capitalize first letter of status
+      statusField.value = data.status ? capitalizeFirstLetter(data.status) : '';
+      trackingCodeInput.value = data.tracking_code || '';
+      if (data.status && data.status.toLowerCase() === 'shipped') {
+        statusField.disabled = true;
+        trackingCodeInput.disabled = true;
+        shipBtn.disabled = true;
+      } else {
+        statusField.disabled = true;
+        trackingCodeInput.disabled = false;
+        shipBtn.disabled = false;
+      }
+    } catch (error) {
+      statusField.value = '';
+      trackingCodeInput.value = '';
+      statusField.disabled = false;
+      trackingCodeInput.disabled = false;
+      shipBtn.disabled = false;
+    }
+
+    openPopup('manageShipmentPopup');
+
+    const form = document.getElementById('manageShipmentForm');
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      if ((statusField.value || '').toLowerCase() !== 'shipped') {
+        const formData = new URLSearchParams();
+        formData.append('orderID', orderID);
+        formData.append('trackingCode', trackingCodeInput.value);
+        await fetch('/api/ship/shiporder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: formData.toString(),
+        });
+        alert('Shipment created successfully!');
+      }
+      form.reset();
+      fetchOrders();
+      closePopup('manageShipmentPopup');
+    };
+  }
+
+  // Close popup by clicking overlay
+  document.getElementById('modalOverlay').onclick = function() {
+    document.querySelectorAll('.popup-modal.active').forEach(popup => popup.classList.remove('active'));
+    closeOverlay();
+    document.body.style.overflow = '';
+  };
+
+  window.deleteUser = deleteUser;
+  window.deleteOrder = deleteOrder;
+  window.manageOrder = manageOrder;
+  window.manageShipment = manageShipment;
+  window.closePopup = closePopup;
+
+  window.onload = function() {
+    fetchUsers();
+    fetchOrders();
+  };
+</script>
+</body>
+</html>

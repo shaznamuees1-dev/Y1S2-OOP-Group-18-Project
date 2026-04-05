@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Categories - Online Bookstore</title>
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script>tailwind.config={theme:{extend:{colors:{primary:'#4f46e5',secondary:'#6366f1'},borderRadius:{'none':'0px','sm':'4px',DEFAULT:'8px','md':'12px','lg':'16px','xl':'20px','2xl':'24px','3xl':'32px','full':'9999px','button':'8px'}}}}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css">
+  <style>
+    :where([class^="ri-"])::before { content: "\f3c2"; }
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Custom checkbox styles */
+    .custom-checkbox {
+      position: relative;
+      padding-left: 30px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .custom-checkbox input {
+      position: absolute;
+      opacity: 0;
+      cursor: pointer;
+      height: 0;
+      width: 0;
+    }
+
+    .checkmark {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 20px;
+      width: 20px;
+      background-color: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+    }
+
+    .custom-checkbox:hover input ~ .checkmark {
+      background-color: #f3f4f6;
+    }
+
+    .custom-checkbox input:checked ~ .checkmark {
+      background-color: #4f46e5;
+      border-color: #4f46e5;
+    }
+
+    .checkmark:after {
+      content: "";
+      position: absolute;
+      display: none;
+    }
+
+    .custom-checkbox input:checked ~ .checkmark:after {
+      display: block;
+    }
+
+    .custom-checkbox .checkmark:after {
+      left: 7px;
+      top: 3px;
+      width: 6px;
+      height: 11px;
+      border: solid white;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .category-card {
+      transition: all 0.3s ease;
+    }
+
+    .category-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+
+    .view-toggle-button {
+      transition: all 0.2s ease;
+    }
+
+    .view-toggle-button.active {
+      background-color: #4f46e5;
+      color: white;
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, #f3f4f6 0%, #e5e7eb 50%, #f3f4f6 100%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+
+    @keyframes shimmer {
+      0% {
+        background-position: -200% 0;
+      }
+      100% {
+        background-position: 200% 0;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-50">
+<!-- Navigation -->
+<nav class="bg-white shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between h-16">
+      <div class="flex items-center">
+        <a href="#" class="text-2xl font-['Pacifico'] text-primary">logo</a>
+        <div class="hidden md:ml-10 md:flex md:space-x-8">
+          <a href="https://readdy.ai/home/6111a448-234d-4853-964e-e5d0911cbfb2/17e706c1-b8ec-4057-bdfe-f918382e6fe2" data-readdy="true" class="border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 inline-flex items-center px-1 pt-1 text-sm font-medium">Home</a>
+          <a href="#" class="border-b-2 border-primary text-gray-900 inline-flex items-center px-1 pt-1 text-sm font-medium">Categories</a>
+          <a href="#" class="border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 inline-flex items-center px-1 pt-1 text-sm font-medium">New Releases</a>
+          <a href="#" class="border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 inline-flex items-center px-1 pt-1 text-sm font-medium">Best Sellers</a>
+        </div>
+      </div>
+      <div class="flex items-center">
+        <div class="hidden md:flex md:items-center md:space-x-4">
+          <div class="relative">
+            <input type="text" placeholder="Search books..." class="w-64 pl-10 pr-4 py-2 border border-gray-300 rounded-button focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary text-sm">
+            <div class="absolute left-3 top-2.5 w-5 h-5 flex items-center justify-center text-gray-400">
+              <i class="ri-search-line"></i>
+            </div>
+          </div>
+          <a href="#" class="text-gray-500 hover:text-gray-700 p-2 rounded-full">
+            <div class="w-6 h-6 flex items-center justify-center">
+              <i class="ri-heart-line"></i>
+            </div>
+          </a>
+          <a href="#" class="text-gray-500 hover:text-gray-700 p-2 rounded-full relative">
+            <div class="w-6 h-6 flex items-center justify-center">
+              <i class="ri-shopping-cart-line"></i>
+            </div>
+            <span class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-primary rounded-full">3</span>
+          </a>
+          <a href="#" class="ml-4 px-4 py-2 border border-transparent rounded-button shadow-sm text-sm font-medium text-white bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary whitespace-nowrap">Sign In</a>
+        </div>
+        <div class="flex md:hidden">
+          <button type="button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary">
+            <div class="w-6 h-6 flex items-center justify-center">
+              <i class="ri-menu-line"></i>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Page Header -->
+<div class="bg-white shadow-sm">
+  <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+      <div>
+        <h1 class="text-3xl font-bold text-gray-900">Book Categories</h1>
+        <p class="mt-1 text-sm text-gray-500">Browse all book categories and find your next favorite read</p>
+      </div>
+      <nav class="mt-4 md:mt-0">
+        <ol class="flex items-center space-x-2 text-sm">
+          <li>
+            <a href="https://readdy.ai/home/6111a448-234d-4853-964e-e5d0911cbfb2/17e706c1-b8ec-4057-bdfe-f918382e6fe2" data-readdy="true" class="text-gray-500 hover:text-primary">Home</a>
+          </li>
+          <li class="flex items-center">
+            <div class="w-4 h-4 flex items-center justify-center text-gray-400">
+              <i class="ri-arrow-right-s-line"></i>
+            </div>
+            <span class="text-primary font-medium">Categories</span>
+          </li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="bg-white shadow-sm mt-1 sticky top-0 z-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+      <div class="flex items-center space-x-4">
+        <div class="relative">
+          <button id="sort-button" class="flex items-center justify-between w-48 px-4 py-2 text-sm bg-white border border-gray-300 rounded-button focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+            <span>Sort by: Popularity</span>
+            <div class="w-4 h-4 flex items-center justify-center text-gray-400">
+              <i class="ri-arrow-down-s-line"></i>
+            </div>
+          </button>
+          <div id="sort-dropdown" class="hidden absolute left-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg z-20">
+            <ul class="py-1">
+              <li><a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-primary" data-sort="popularity">Popularity</a></li>
+              <li><a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-primary" data-sort="alphabetical">Alphabetical (A-Z)</a></li>
+              <li><a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-primary" data-sort="recent">Recently Added</a></li>
+            </ul>
+          </div>
+        </div>
+        <span class="text-sm text-gray-500 hidden sm:inline-block">Showing <span class="font-medium">24</span> categories</span>
+      </div>
+      <div class="flex items-center mt-4 sm:mt-0">
+        <div class="bg-gray-100 rounded-full p-1 flex">
+          <button class="view-toggle-button active px-3 py-1 rounded-full text-sm font-medium" data-view="grid">
+            <div class="w-5 h-5 flex items-center justify-center">
+              <i class="ri-grid-line"></i>
+            </div>
+          </button>
+          <button class="view-toggle-button px-3 py-1 rounded-full text-sm font-medium" data-view="list">
+            <div class="w-5 h-5 flex items-center justify-center">
+              <i class="ri-list-check"></i>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Categories Grid -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div id="categories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    <!-- Fiction -->
+    <div class="category-card bg-white rounded-lg shadow-sm overflow-hidden">
+      <div class="p-6">
+        <div class="w-16 h-16 flex items-center justify-center text-primary bg-primary/10 rounded-full mb-4">
+          <i class="ri-book-open-line ri-2x"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-1">Fiction</h3>
+        <p class="text-sm text-gray-500 mb-3">1,245 Books</p>
+        <p class="text-gray-600 mb-6 line-clamp-2">Explore imaginative narratives including novels, short stories, and novellas across various genres and styles.</p>
+        <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80">
+          Browse Category
+          <div class="w-5 h-5 flex items-center justify-center ml-1">
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Science & Technology -->
+    <div class="category-card bg-white rounded-lg shadow-sm overflow-hidden">
+      <div class="p-6">
+        <div class="w-16 h-16 flex items-center justify-center text-primary bg-primary/10 rounded-full mb-4">
+          <i class="ri-microscope-line ri-2x"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-1">Science & Technology</h3>
+        <p class="text-sm text-gray-500 mb-3">876 Books</p>
+        <p class="text-gray-600 mb-6 line-clamp-2">Discover books on scientific discoveries, technological innovations, and their impact on society and our future.</p>
+        <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80">
+          Browse Category
+          <div class="w-5 h-5 flex items-center justify-center ml-1">
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="category-card bg-white rounded-lg shadow-sm overflow-hidden">
+      <div class="p-6">
+        <div class="w-16 h-16 flex items-center justify-center text-primary bg-primary/10 rounded-full mb-4">
+          <i class="ri-history-line ri-2x"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-1">History</h3>
+        <p class="text-sm text-gray-500 mb-3">753 Books</p>
+        <p class="text-gray-600 mb-6 line-clamp-2">Journey through time with books on historical events, figures, civilizations, and the evolution of human society.</p>
+        <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80">
+          Browse Category
+          <div class="w-5 h-5 flex items-center justify-center ml-1">
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Romance -->
+    <div class="category-card bg-white rounded-lg shadow-sm overflow-hidden">
+      <div class="p-6">
+        <div class="w-16 h-16 flex items-center justify-center text-primary bg-primary/10 rounded-full mb-4">
+          <i class="ri-heart-line ri-2x"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-1">Romance</h3>
+        <p class="text-sm text-gray-500 mb-3">912 Books</p>
+        <p class="text-gray-600 mb-6 line-clamp-2">Fall in love with stories centered on romantic relationships, from contemporary romances to historical love stories.</p>
+        <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80">
+          Browse Category
+          <div class="w-5 h-5 flex items-center justify-center ml-1">
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Science Fiction -->
+    <div class="category-card bg-white rounded-lg shadow-sm overflow-hidden">
+      <div class="p-6">
+        <div class="w-16 h-16 flex items-center justify-center text-primary bg-primary/10 rounded-full mb-4">
+          <i class="ri-rocket-line ri-2x"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-1">Science Fiction</h3>
+        <p class="text-sm text-gray-500 mb-3">645 Books</p>
+        <p class="text-gray-600 mb-6 line-clamp-2">Explore futuristic worlds, advanced technology, space travel, and alternative realities in these imaginative tales.</p>
+        <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80">
+          Browse Category
+          <div class="w-5 h-5 flex items-center justify-center ml-1">
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Business & Economics -->
+    <div class="category-card bg-white rounded-lg shadow-sm overflow-hidden">
+      <div class="p-6">
+        <div class="w-16 h-16 flex items-center justify-center text-primary bg-primary/10 rounded-full mb-4">
+          <i class="ri-briefcase-line ri-2x"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-1">Business & Economics</h3>
+        <p class="text-sm text-gray-500 mb-3">528 Books</p>
+        <p class="text-gray-600 mb-6 line-clamp-2">Gain insights into business strategies, economic theories, financial management, and entrepreneurship.</p>
+        <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80">
+          Browse Category
+          <div class="w-5 h-5 flex items-center justify-center ml-1">
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Fantasy -->
+    <div class="category-card bg-white rounded-lg shadow-sm overflow-hidden">
+      <div class="p-6">
+        <div class="w-16 h-16 flex items-center justify-center text-primary bg-primary/10 rounded-full mb-4">
+          <i class="ri-sword-line ri-2x"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-1">Fantasy</h3>
+        <p class="text-sm text-gray-500 mb-3">723 Books</p>
+        <p class="text-gray-600 mb-6 line-clamp-2">Immerse yourself in magical worlds with mythical creatures, supernatural elements, and epic adventures.</p>
+        <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80">
+          Browse Category
+          <div class="w-5 h-5 flex items-center justify-center ml-1">
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Biography & Memoir -->
+    <div class="category-card bg-white rounded-lg shadow-sm overflow-hidden">
+      <div class="p-6">
+        <div class="w-16 h-16 flex items-center justify-center text-primary bg-primary/10 rounded-full mb-4">
+          <i class="ri-user-line ri-2x"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-1">Biography & Memoir</h3>
+        <p class="text-sm text-gray-500 mb-3">492 Books</p>
+        <p class="text-gray-600 mb-6 line-clamp-2">Read about the lives and experiences of remarkable individuals through autobiographies and biographical accounts.</p>
+        <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80">
+          Browse Category
+          <div class="w-5 h-5 flex items-center justify-center ml-1">
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Mystery & Thriller -->
+    <div class="category-card bg-white rounded-lg shadow-sm overflow-hidden">
+      <div class="p-6">
+        <div class="w-16 h-16 flex items-center justify-center text-primary bg-primary/10 rounded-full mb-4">
+          <i class="ri-spy-line ri-2x"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-1">Mystery & Thriller</h3>
+        <p class="text-sm text-gray-500 mb-3">834 Books</p>
+        <p class="text-gray-600 mb-6 line-clamp-2">Experience suspense, intrigue, and excitement with detective stories, crime fiction, and psychological thrillers.</p>
+        <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80">
+          Browse Category
+          <div class="w-5 h-5 flex items-center justify-center ml-1">
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Self-Help & Personal Development -->
+    <div class="category-card bg-white rounded-lg shadow-sm overflow-hidden">
+      <div class="p-6">
+        <div class="w-16 h-16 flex items-center justify-center text-primary bg-primary/10 rounded-full mb-4">
+          <i class="ri-mental-health-line ri-2x"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-1">Self-Help & Personal Development</h3>
+        <p class="text-sm text-gray-500 mb-3">567 Books</p>
+        <p class="text-gray-600 mb-6 line-clamp-2">Discover resources for personal growth, motivation, productivity, and improving various aspects of your life.</p>
+        <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80">
+          Browse Category
+          <div class="w-5 h-5 flex items-center justify-center ml-1">
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Poetry -->
+    <div class="category-card bg-white rounded-lg shadow-sm overflow-hidden">
+      <div class="p-6">
+        <div class="w-16 h-16 flex items-center justify-center text-primary bg-primary/10 rounded-full mb-4">
+          <i class="ri-quill-pen-line ri-2x"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-1">Poetry</h3>
+        <p class="text-sm text-gray-500 mb-3">348 Books</p>
+        <p class="text-gray-600 mb-6 line-clamp-2">Enjoy collections of poems exploring emotions, experiences, and observations through rhythmic and creative language.</p>
+        <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80">
+          Browse Category
+          <div class="w-5 h-5 flex items-center justify-center ml-1">
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Art & Photography -->
+    <div class="category-card bg-white rounded-lg shadow-sm overflow-hidden">
+      <div class="p-6">
+        <div class="w-16 h-16 flex items-center justify-center text-primary bg-primary/10 rounded-full mb-4">
+          <i class="ri-gallery-line ri-2x"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-1">Art & Photography</h3>
+        <p class="text-sm text-gray-500 mb-3">412 Books</p>
+        <p class="text-gray-600 mb-6 line-clamp-2">Explore visual arts, photography collections, art history, and techniques from renowned artists and photographers.</p>
+        <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80">
+          Browse Category
+          <div class="w-5 h-5 flex items-center justify-center ml-1">
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Philosophy -->
+    <div class="category-card bg-white rounded-lg shadow-sm overflow-hidden">
+      <div class="p-6">
+        <div class="w-16 h-16 flex items-center justify-center text-primary bg-primary/10 rounded-full mb-4">
+          <i class="ri-brain-line ri-2x"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-1">Philosophy</h3>
+        <p class="text-sm text-gray-500 mb-3">289 Books</p>
+        <p class="text-gray-600 mb-6 line-clamp-2">Delve into fundamental questions about existence, knowledge, ethics, and reality through philosophical works.</p>
+        <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80">
+          Browse Category
+          <div class="w-5 h-5 flex items-center justify-center ml-1">
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Cooking & Food -->
+    <div class="category-card bg-white rounded-lg shadow-sm overflow-hidden">
+      <div class="p-6">
+        <div class="w-16 h-16 flex items-center justify-center text-primary bg-primary/10 rounded-full mb-4">
+          <i class="ri-restaurant-line ri-2x"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-1">Cooking & Food</h3>
+        <p class="text-sm text-gray-500 mb-3">476 Books</p>
+        <p class="text-gray-600 mb-6 line-clamp-2">Find recipes, cooking techniques, food history, and culinary adventures from around the world.</p>
+        <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80">
+          Browse Category
+          <div class="w-5 h-5 flex items-center justify-center ml-1">
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Travel -->
+    <div class="category-card bg-white rounded-lg shadow-sm overflow-hidden">
+      <div class="p-6">
+        <div class="w-16 h-16 flex items-center justify-center text-primary bg-primary/10 rounded-full mb-4">
+          <i class="ri-compass-line ri-2x"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-1">Travel</h3>
+        <p class="text-sm text-gray-500 mb-3">382 Books</p>
+        <p class="text-gray-600 mb-6 line-clamp-2">Embark on journeys to destinations worldwide through travel guides, travelogues, and cultural explorations.</p>
+        <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80">
+          Browse Category
+          <div class="w-5 h-5 flex items-center justify-center ml-1">
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Health & Wellness -->
+    <div class="category-card bg-white rounded-lg shadow-sm overflow-hidden">
+      <div class="p-6">
+        <div class="w-16 h-16 flex items-center justify-center text-primary bg-primary/10 rounded-full mb-4">
+          <i class="ri-heart-pulse-line ri-2x"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-1">Health & Wellness</h3>
+        <p class="text-sm text-gray-500 mb-3">523 Books</p>
+        <p class="text-gray-600 mb-6 line-clamp-2">Learn about physical and mental health, nutrition, fitness, and holistic approaches to well-being.</p>
+        <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80">
+          Browse Category
+          <div class="w-5 h-5 flex items-center justify-center ml-1">
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Religion & Spirituality -->
+    <div class="category-card bg-white rounded-lg shadow-sm overflow-hidden">
+      <div class="p-6">
+        <div class="w-16 h-16 flex items-center justify-center text-primary bg-primary/10 rounded-full mb-4">
+          <i class="ri-pray-line ri-2x"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-1">Religion & Spirituality</h3>
+        <p class="text-sm text-gray-500 mb-3">437 Books</p>
+        <p class="text-gray-600 mb-6 line-clamp-2">Explore religious texts, spiritual practices, theological discussions, and faith-based perspectives.</p>
+        <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80">
+          Browse Category
+          <div class="w-5 h-5 flex items-center justify-center ml-1">
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Education & Teaching -->
+    <div class="category-card bg-white rounded-lg shadow-sm overflow-hidden">
+      <div class="p-6">
+        <div class="w-16 h-16 flex items-center justify-center text-primary bg-primary/10 rounded-full mb-4">
+          <i class="ri-graduation-cap-line ri-2x"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-1">Education & Teaching</h3>
+        <p class="text-sm text-gray-500 mb-3">356 Books</p>
+        <p class="text-gray-600 mb-6 line-clamp-2">Discover resources for educators, students, and lifelong learners across various subjects and educational approaches.</p>
+        <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80">
+          Browse Category
+          <div class="w-5 h-5 flex items-center justify-center ml-1">
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Parenting & Family -->
+    <div class="category-card bg-white rounded-lg shadow-sm overflow-hidden">
+      <div class="p-6">
+        <div class="w-16 h-16 flex items-center justify-center text-primary bg-primary/10 rounded-full mb-4">
+          <i class="ri-parent-line ri-2x"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-1">Parenting & Family</h3>
+        <p class="text-sm text-gray-500 mb-3">298 Books</p>
+        <p class="text-gray-600 mb-6 line-clamp-2">Find guidance on parenting, family relationships, child development, and creating a nurturing home environment.</p>
+        <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80">
+          Browse Category
+          <div class="w-5 h-5 flex items-center justify-center ml-1">
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Sports & Outdoors -->
+    <div class="category-card bg-white rounded-lg shadow-sm overflow-hidden">
+      <div class="p-6">
+        <div class="w-16 h-16 flex items-center justify-center text-primary bg-primary/10 rounded-full mb-4">
+          <i class="ri-basketball-line ri-2x"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-1">Sports & Outdoors</h3>
+        <p class="text-sm text-gray-500 mb-3">312 Books</p>
+        <p class="text-gray-600 mb-6 line-clamp-2">Explore sports history, biographies of athletes, coaching techniques, and outdoor adventures and activities.</p>
+        <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80">
+          Browse Category
+          <div class="w-5 h-5 flex items-center justify-center ml-1">
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Comics & Graphic Novels -->
+    <div class="category-card bg-white rounded-lg shadow-sm overflow-hidden">
+      <div class="p-6">
+        <div class="w-16 h-16 flex items-center justify-center text-primary bg-primary/10 rounded-full mb-4">
+          <i class="ri-chat-4-line ri-2x"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-1">Comics & Graphic Novels</h3>
+        <p class="text-sm text-gray-500 mb-3">489 Books</p>
+        <p class="text-gray-600 mb-6 line-clamp-2">Enjoy stories told through sequential art, from superhero adventures to memoir-style graphic novels.</p>
+        <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80">
+          Browse Category
+          <div class="w-5 h-5 flex items-center justify-center ml-1">
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Humor & Entertainment -->
+    <div class="category-card bg-white rounded-lg shadow-sm overflow-hidden">
+      <div class="p-6">
+        <div class="w-16 h-16 flex items-center justify-center text-primary bg-primary/10 rounded-full mb-4">
+          <i class="ri-emotion-laugh-line ri-2x"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-1">Humor & Entertainment</h3>
+        <p class="text-sm text-gray-500 mb-3">267 Books</p>
+        <p class="text-gray-600 mb-6 line-clamp-2">Laugh and be entertained with comedy, satire, and books about various forms of entertainment and pop culture.</p>
+        <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80">
+          Browse Category
+          <div class="w-5 h-5 flex items-center justify-center ml-1">
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Crafts & Hobbies -->
+    <div class="category-card bg-white rounded-lg shadow-sm overflow-hidden">
+      <div class="p-6">
+        <div class="w-16 h-16 flex items-center justify-center text-primary bg-primary/10 rounded-full mb-4">
+          <i class="ri-palette-line ri-2x"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-900 mb-1">Crafts & Hobbies</h3>
+        <p class="text-sm text-gray-500 mb-3">342 Books</p>
+        <p class="text-gray-600 mb-6 line-clamp-2">Learn new skills and techniques for various crafts, DIY projects, and recreational activities.</p>
+        <a href="#" class="inline-flex items-center text-primary font-medium hover:text-primary/80">
+          Browse Category
+          <div class="w-5 h-5 flex items-center justify-center ml-1">
+            <i class="ri-arrow-right-line"></i>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- List View (Hidden by Default) -->
+  <div id="categories-list" class="hidden space-y-4">
+    <!-- List items will be dynamically generated -->
+  </div>
+
+  <!-- Empty State (Hidden by Default) -->
+  <div id="empty-state" class="hidden py-16 flex flex-col items-center justify-center">
+    <div class="w-24 h-24 flex items-center justify-center text-gray-300 mb-6">
+      <i class="ri-folder-unknow-line ri-4x"></i>
+    </div>
+    <h3 class="text-xl font-semibold text-gray-900 mb-2">No Categories Found</h3>
+    <p class="text-gray-600 mb-6 text-center max-w-md">We couldn't find any categories matching your criteria. Try adjusting your filters or check back later.</p>
+    <button class="px-6 py-3 bg-primary text-white font-medium rounded-button shadow-sm hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary whitespace-nowrap">
+      Reset Filters
+    </button>
+  </div>
+
+  <!-- Pagination -->
+  <div class="mt-12 flex items-center justify-between">
+    <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
+      <div>
+        <p class="text-sm text-gray-700">
+          Showing <span class="font-medium">1</span> to <span class="font-medium">24</span> of <span class="font-medium">24</span> results
+        </p>
+      </div>
+      <div>
+        <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
+          <a href="#" class="relative inline-flex items-center rounded-l-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0">
+            <span class="sr-only">Previous</span>
+            <div class="w-5 h-5 flex items-center justify-center">
+              <i class="ri-arrow-left-s-line"></i>
+            </div>
+          </a>
+          <a href="#" aria-current="page" class="relative z-10 inline-flex items-center bg-primary px-4 py-2 text-sm font-semibold text-white focus:z-20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">1</a>
+          <a href="#" class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0">2</a>
+          <a href="#" class="relative hidden items-center px-4 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0 md:inline-flex">3</a>
+          <span class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-700 ring-1 ring-inset ring-gray-300 focus:outline-offset-0">...</span>
+          <a href="#" class="relative hidden items-center px-4 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0 md:inline-flex">8</a>
+          <a href="#" class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0">9</a>
+          <a href="#" class="relative inline-flex items-center px-4 py-2 text-sm font-semibold text-gray-900 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0">10</a>
+          <a href="#" class="relative inline-flex items-center rounded-r-md px-2 py-2 text-gray-400 ring-1 ring-inset ring-gray-300 hover:bg-gray-50 focus:z-20 focus:outline-offset-0">
+            <span class="sr-only">Next</span>
+            <div class="w-5 h-5 flex items-center justify-center">
+              <i class="ri-arrow-right-s-line"></i>
+            </div>
+          </a>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-white border-t border-gray-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div>
+        <a href="#" class="text-2xl font-['Pacifico'] text-primary">logo</a>
+        <p class="mt-4 text-gray-600">Your trusted online bookstore with a vast collection of books across all genres.</p>
+        <div class="flex space-x-4 mt-6">
+          <a href="#" class="text-gray-400 hover:text-primary">
+            <div class="w-6 h-6 flex items-center justify-center">
+              <i class="ri-facebook-fill"></i>
+            </div>
+          </a>
+          <a href="#" class="text-gray-400 hover:text-primary">
+            <div class="w-6 h-6 flex items-center justify-center">
+              <i class="ri-twitter-fill"></i>
+            </div>
+          </a>
+          <a href="#" class="text-gray-400 hover:text-primary">
+            <div class="w-6 h-6 flex items-center justify-center">
+              <i class="ri-instagram-fill"></i>
+            </div>
+          </a>
+          <a href="#" class="text-gray-400 hover:text-primary">
+            <div class="w-6 h-6 flex items-center justify-center">
+              <i class="ri-pinterest-fill"></i>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Explore</h3>
+        <ul class="space-y-3">
+          <li><a href="https://readdy.ai/home/6111a448-234d-4853-964e-e5d0911cbfb2/17e706c1-b8ec-4057-bdfe-f918382e6fe2" data-readdy="true" class="text-gray-600 hover:text-primary">Home</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-primary">Categories</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-primary">New Releases</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-primary">Best Sellers</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-primary">Special Offers</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Customer Service</h3>
+        <ul class="space-y-3">
+          <li><a href="#" class="text-gray-600 hover:text-primary">Contact Us</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-primary">FAQs</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-primary">Shipping Policy</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-primary">Returns & Refunds</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-primary">Privacy Policy</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Contact</h3>
+        <ul class="space-y-3">
+          <li class="flex items-start">
+            <div class="w-5 h-5 flex items-center justify-center text-primary mt-0.5 mr-2">
+              <i class="ri-map-pin-line"></i>
+            </div>
+            <span class="text-gray-600">123 Book Street, Reading City, RC 12345</span>
+          </li>
+          <li class="flex items-center">
+            <div class="w-5 h-5 flex items-center justify-center text-primary mr-2">
+              <i class="ri-phone-line"></i>
+            </div>
+            <span class="text-gray-600">+1 (555) 123-4567</span>
+          </li>
+          <li class="flex items-center">
+            <div class="w-5 h-5 flex items-center justify-center text-primary mr-2">
+              <i class="ri-mail-line"></i>
+            </div>
+            <span class="text-gray-600">info@bookstore.com</span>
+          </li>
+        </ul>
+        <div class="mt-6">
+          <h4 class="text-sm font-semibold text-gray-900 mb-3">We Accept</h4>
+          <div class="flex space-x-3">
+            <div class="w-8 h-5 flex items-center justify-center text-gray-400">
+              <i class="ri-visa-fill ri-lg"></i>
+            </div>
+            <div class="w-8 h-5 flex items-center justify-center text-gray-400">
+              <i class="ri-mastercard-fill ri-lg"></i>
+            </div>
+            <div class="w-8 h-5 flex items-center justify-center text-gray-400">
+              <i class="ri-paypal-fill ri-lg"></i>
+            </div>
+            <div class="w-8 h-5 flex items-center justify-center text-gray-400">
+              <i class="ri-apple-fill ri-lg"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-gray-200 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
+      <p class="text-gray-500 text-sm">© 2025 Online Bookstore. All rights reserved.</p>
+      <div class="flex space-x-6 mt-4 md:mt-0">
+        <a href="#" class="text-gray-500 hover:text-gray-700 text-sm">Terms of Service</a>
+        <a href="#" class="text-gray-500 hover:text-gray-700 text-sm">Privacy Policy</a>
+        <a href="#" class="text-gray-500 hover:text-gray-700 text-sm">Cookie Policy</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Sort dropdown toggle
+    const sortButton = document.getElementById('sort-button');
+    const sortDropdown = document.getElementById('sort-dropdown');
+
+    if (sortButton && sortDropdown) {
+      sortButton.addEventListener('click', function() {
+        sortDropdown.classList.toggle('hidden');
+      });
+
+      // Close dropdown when clicking outside
+      document.addEventListener('click', function(event) {
+        if (!sortButton.contains(event.target) && !sortDropdown.contains(event.target)) {
+          sortDropdown.classList.add('hidden');
+        }
+      });
+
+      // Sort options
+      const sortOptions = sortDropdown.querySelectorAll('a');
+      sortOptions.forEach(option => {
+        option.addEventListener('click', function(e) {
+          e.preventDefault();
+          const sortType = this.getAttribute('data-sort');
+          const sortText = this.textContent;
+
+          // Update button text
+          sortButton.querySelector('span').textContent = 'Sort by: ' + sortText;
+
+          // Hide dropdown
+          sortDropdown.classList.add('hidden');
+
+          // Sort categories (example implementation)
+          sortCategories(sortType);
+        });
+      });
+    }
+
+    // View toggle
+    const viewButtons = document.querySelectorAll('.view-toggle-button');
+    const gridView = document.getElementById('categories-grid');
+    const listView = document.getElementById('categories-list');
+
+    if (viewButtons.length && gridView && listView) {
+      viewButtons.forEach(button => {
+        button.addEventListener('click', function() {
+          const viewType = this.getAttribute('data-view');
+
+          // Remove active class from all buttons
+          viewButtons.forEach(btn => btn.classList.remove('active'));
+
+          // Add active class to clicked button
+          this.classList.add('active');
+
+          // Show selected view
+          if (viewType === 'grid') {
+            gridView.classList.remove('hidden');
+            listView.classList.add('hidden');
+
+            // If list view is empty, generate it
+            if (listView.children.length === 0) {
+              generateListView();
+            }
+          } else {
+            gridView.classList.add('hidden');
+            listView.classList.remove('hidden');
+
+            // If list view is empty, generate it
+            if (listView.children.length === 0) {
+              generateListView();
+            }
+          }
+        });
+      });
+    }
+
+    // Generate list view from grid items
+    function generateListView() {
+      const gridItems = document.querySelectorAll('#categories-grid .category-card');
+      const listContainer = document.getElementById('categories-list');
+
+      if (gridItems.length && listContainer) {
+        gridItems.forEach(item => {
+          const title = item.querySelector('h3').textContent;
+          const count = item.querySelector('p.text-sm.text-gray-500').textContent;
+          const description = item.querySelector('p.text-gray-600').textContent;
+          const icon = item.querySelector('.w-16.h-16 i').cloneNode(true);
+
+          const listItem = document.createElement('div');
+          listItem.className = 'bg-white rounded-lg shadow-sm overflow-hidden';
+          listItem.innerHTML = `
+                            <div class="flex items-center p-4">
+                                <div class="w-12 h-12 flex items-center justify-center text-primary bg-primary/10 rounded-full mr-4">
+                                    <i class="${icon.className}"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex items-center justify-between">
+                                        <h3 class="text-lg font-semibold text-gray-900">${title}</h3>
+                                        <span class="text-sm text-gray-500">${count}</span>
+                                    </div>
+                                    <p class="text-gray-600 mt-1">${description}</p>
+                                </div>
+                                <a href="#" class="ml-4 text-primary hover:text-primary/80">
+                                    <div class="w-6 h-6 flex items-center justify-center">
+                                        <i class="ri-arrow-right-line"></i>
+                                    </div>
+                                </a>
+                            </div>
+                        `;
+
+          listContainer.appendChild(listItem);
+        });
+      }
+    }
+
+    // Sort categories function (example implementation)
+    function sortCategories(sortType) {
+      const container = document.getElementById('categories-grid');
+      const items = Array.from(container.children);
+
+      if (items.length) {
+        items.sort((a, b) => {
+          if (sortType === 'alphabetical') {
+            const titleA = a.querySelector('h3').textContent.toLowerCase();
+            const titleB = b.querySelector('h3').textContent.toLowerCase();
+            return titleA.localeCompare(titleB);
+          } else if (sortType === 'popularity') {
+            const countA = parseInt(a.querySelector('p.text-sm.text-gray-500').textContent.match(/\d+/)[0]);
+            const countB = parseInt(b.querySelector('p.text-sm.text-gray-500').textContent.match(/\d+/)[0]);
+            return countB - countA; // Descending order
+          } else if (sortType === 'recent') {
+            // For demo purposes, we'll just randomize
+            return Math.random() - 0.5;
+          }
+          return 0;
+        });
+
+        // Clear container and append sorted items
+        container.innerHTML = '';
+        items.forEach(item => container.appendChild(item));
+
+        // If list view exists, regenerate it
+        const listView = document.getElementById('categories-list');
+        if (listView && !listView.classList.contains('hidden')) {
+          listView.innerHTML = '';
+          generateListView();
+        }
+      }
+    }
+
+    // Mobile menu toggle
+    const mobileMenuButton = document.querySelector('button[aria-label="Menu"]');
+    if (mobileMenuButton) {
+      mobileMenuButton.addEventListener('click', function() {
+        const mobileMenu = document.querySelector('.mobile-menu');
+        if (mobileMenu) {
+          mobileMenu.classList.toggle('hidden');
+        }
+      });
+    }
+  });
+</script>
+</body>
+</html>

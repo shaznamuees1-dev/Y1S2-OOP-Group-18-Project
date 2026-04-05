@@ -1,0 +1,19 @@
+{
+  "1": {
+    "item_id": "item_id",
+    "item_name": "item_name",
+    "price": "100.00",
+    "qty": "1",
+    "image_url": "/path/to/image"
+  },
+  "2": {
+    "item_id": "item_id",
+    "item_name": "item_name",
+    "price": "100.00",
+    "qty": "1",
+    "image_url": "/path/to/image"
+  },
+  "order": {
+    "total": "200.00"
+  }
+}

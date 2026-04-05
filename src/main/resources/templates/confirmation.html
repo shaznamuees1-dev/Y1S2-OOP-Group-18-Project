@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Order Confirmation</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        #successMessage {
+            font-size: 1.5rem; /* Make the success message larger */
+        }
+
+        h1 {
+            font-size: 2rem; /* Make the page heading slightly smaller */
+        }
+    </style>
+</head>
+<body>
+
+<div class="header-container">
+    <!-- Header.html: Modular Header Component with Colored Buttons and White Text -->
+
+    <!-- Bootstrap CSS (if not already present) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        /* Custom header button styles for colored backgrounds and white text */
+        .header-btn {
+            color: #fff !important;
+        }
+        #cart-btn { background-color: #0d6efd; border-color: #0d6efd; }
+        #login-btn { background-color: #198754; border-color: #198754; }
+        #register-btn { background-color: #0d6efd; border-color: #0d6efd; }
+        #account-btn { background-color: #0dcaf0; border-color: #0dcaf0; color: #fff !important; }
+        #logout-btn { background-color: #dc3545; border-color: #dc3545; }
+        #cart-btn:hover, #register-btn:hover, #login-btn:hover, #account-btn:hover, #logout-btn:hover {
+            opacity: 0.85;
+        }
+    </style>
+
+    <header id="main-header"></header>
+
+    <script>
+        // Modular Header Rendering Function
+        function renderHeader() {
+            const header = document.getElementById('main-header');
+            header.innerHTML = `
+    <nav class="navbar navbar-expand-lg navbar-light bg-light px-4">
+      <a class="navbar-brand" href="/">Pusthaka</a>
+      <div class="collapse navbar-collapse">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0" id="header-buttons">
+          <li class="nav-item">
+            <button class="btn header-btn mx-1" id="cart-btn">Cart</button>
+          </li>
+          <li class="nav-item" id="login-item">
+            <button class="btn header-btn mx-1" id="login-btn">Login</button>
+          </li>
+          <li class="nav-item" id="register-item">
+            <button class="btn header-btn mx-1" id="register-btn">Register</button>
+          </li>
+          <li class="nav-item d-none" id="account-item">
+            <button class="btn header-btn mx-1" id="account-btn">My Account</button>
+          </li>
+          <li class="nav-item d-none" id="logout-item">
+            <button class="btn header-btn mx-1" id="logout-btn">Logout</button>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  `;
+
+            // Button event listeners
+            document.getElementById('cart-btn').onclick = () => location.href = '/cart';
+            document.getElementById('login-btn').onclick = () => location.href = '/customerlogin';
+            document.getElementById('register-btn').onclick = () => location.href = '/register';
+            document.getElementById('account-btn').onclick = () => location.href = '/myaccount';
+            document.getElementById('logout-btn').onclick = () => {
+                fetch('/logout', { method: 'GET', credentials: 'include' })
+                    .then(() => location.reload());
+            };
+
+            // Check login status
+            fetch('/checklogin', { method: 'GET', credentials: 'include' })
+                .then(res => res.text())
+                .then(status => {
+                    if (status.trim() === 'customer') {
+                        // Hide Login/Register, show Account/Logout
+                        document.getElementById('login-item').classList.add('d-none');
+                        document.getElementById('register-item').classList.add('d-none');
+                        document.getElementById('account-item').classList.remove('d-none');
+                        document.getElementById('logout-item').classList.remove('d-none');
+                    } else {
+                        // Show Login/Register, hide Account/Logout
+                        document.getElementById('login-item').classList.remove('d-none');
+                        document.getElementById('register-item').classList.remove('d-none');
+                        document.getElementById('account-item').classList.add('d-none');
+                        document.getElementById('logout-item').classList.add('d-none');
+                    }
+                });
+        }
+
+        // Call renderHeader() on page load
+        document.addEventListener('DOMContentLoaded', renderHeader);
+    </script>
+</div>
+
+<div class="container mt-5">
+    <h1 class="text-center mb-4">Order Confirmation</h1>
+    <div class="text-success text-center fw-bold d-none mb-4" id="successMessage">Order successful</div>
+    <div class="alert d-none" id="orderMessage"></div>
+
+    <div class="card mb-4 d-none" id="orderDetails">
+        <div class="card-header bg-primary text-white">
+            <h2>Order Details</h2>
+        </div>
+        <div class="card-body">
+            <!-- order details will be populated here -->
+        </div>
+    </div>
+
+    <div class="card d-none" id="cartDetails">
+        <div class="card-header bg-success text-white">
+            <h2>Ordered items</h2>
+        </div>
+        <div class="card-body">
+            <!-- Cart items will be populated here -->
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap Bundle with Popper -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Helper function to get query parameters
+    function getQueryParam(param) {
+        const urlParams = new URLSearchParams(window.location.search);
+        return urlParams.get(param);
+    }
+
+    const orderId = getQueryParam('order_id');
+    const successMessageDiv = document.getElementById('successMessage');
+    const orderMessageDiv = document.getElementById('orderMessage');
+    const orderDetailsDiv = document.getElementById('orderDetails');
+    const cartDetailsDiv = document.getElementById('cartDetails');
+
+    if (!orderId) {
+        // Redirect to homepage if no order_id is provided
+        window.location.href = '/';
+    } else {
+        // Fetch order confirmation details
+        fetch(`/api/order/confirmation?order_id=${orderId}`)
+            .then(response => response.json())
+            .then(orderResponse => {
+                if (orderResponse.status === 'success') {
+                    // Display success message
+                    successMessageDiv.classList.remove('d-none');
+
+                    // Display order details
+                    orderDetailsDiv.classList.remove('d-none');
+                    orderDetailsDiv.querySelector('.card-body').innerHTML = `
+                            <p><strong>Order ID:</strong> ${orderResponse.order_id}</p>
+                            <p><strong>Customer Name:</strong> ${orderResponse.customer_name}</p>
+                            <p><strong>Email:</strong> ${orderResponse.email}</p>
+                            <p><strong>Phone:</strong> ${orderResponse.phone}</p>
+                            <p><strong>Address:</strong> ${orderResponse.address}</p>
+                            <p><strong>Payment Method:</strong> ${orderResponse.payment_method}</p>
+                        `;
+
+                    // Fetch cart items
+                    return fetch('/api/cart/getcartwoid?order_id=' + orderId);
+                } else {
+                    // Display order failed message
+                    orderMessageDiv.className = 'alert alert-danger';
+                    orderMessageDiv.classList.remove('d-none');
+                    orderMessageDiv.innerHTML = '<p>Order failed</p>';
+                    throw new Error('Order failed');
+                }
+            })
+            .then(response => response.json())
+            .then(cartResponse => {
+                // Display cart items
+                cartDetailsDiv.classList.remove('d-none');
+                const cartBody = cartDetailsDiv.querySelector('.card-body');
+                for (const key in cartResponse) {
+                    if (key !== 'order') {
+                        const item = cartResponse[key];
+                        const cartItem = document.createElement('div');
+                        cartItem.className = 'd-flex align-items-center mb-3';
+                        cartItem.innerHTML = `
+                                <img src="${item.image_url}" alt="${item.item_name}" class="img-thumbnail me-3" style="width: 70px; height: 70px;">
+                                <div>
+                                    <p class="mb-0"><strong>${item.item_name}</strong></p>
+                                    <p class="mb-0">Price: LKR ${item.price}</p>
+                                    <p class="mb-0">Quantity: ${item.qty}</p>
+                                </div>
+                            `;
+                        cartBody.appendChild(cartItem);
+                    }
+                }
+
+                // Display cart total
+                cartBody.innerHTML += `<hr><p><strong>Cart Total:</strong> LKR ${cartResponse.order.total}</p>`;
+            })
+            .catch(error => console.error('Error:', error));
+    }
+</script>
+</body>
+</html>

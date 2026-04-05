@@ -1,0 +1,1909 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browse Collection - Online Bookstore</title>
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script>tailwind.config={theme:{extend:{colors:{primary:'#4f46e5',secondary:'#6366f1'},borderRadius:{'none':'0px','sm':'4px',DEFAULT:'8px','md':'12px','lg':'16px','xl':'20px','2xl':'24px','3xl':'32px','full':'9999px','button':'8px'}}}}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+  <style>
+    :where([class^="ri-"])::before { content: "\f3c2"; }
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .hero-section {
+      background-image: linear-gradient(to right, rgba(255, 255, 255, 1) 40%, rgba(255, 255, 255, 0.8) 60%, rgba(255, 255, 255, 0.1) 80%), url('https://readdy.ai/api/search-image?query=modern%252520library%252520with%252520bookshelves%252520filled%252520with%252520colorful%252520books%25252C%252520soft%252520natural%252520lighting%252520coming%252520through%252520large%252520windows%25252C%252520cozy%252520reading%252520nooks%252520with%252520comfortable%252520chairs%25252C%252520peaceful%252520atmosphere%25252C%252520high%252520quality%252520professional%252520photography&width=1200&height=600&seq=123&orientation=landscape');
+      background-size: cover;
+      background-position: center;
+    }
+    /* Custom checkbox styles */
+    .custom-checkbox {
+      position: relative;
+      padding-left: 30px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .custom-checkbox input {
+      position: absolute;
+      opacity: 0;
+      cursor: pointer;
+      height: 0;
+      width: 0;
+    }
+    .checkmark {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 20px;
+      width: 20px;
+      background-color: #fff;
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+    }
+    .custom-checkbox:hover input ~ .checkmark {
+      background-color: #f3f4f6;
+    }
+    .custom-checkbox input:checked ~ .checkmark {
+      background-color: #4f46e5;
+      border-color: #4f46e5;
+    }
+    .checkmark:after {
+      content: "";
+      position: absolute;
+      display: none;
+    }
+    .custom-checkbox input:checked ~ .checkmark:after {
+      display: block;
+    }
+    .custom-checkbox .checkmark:after {
+      left: 7px;
+      top: 3px;
+      width: 6px;
+      height: 11px;
+      border: solid white;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+    /* Custom range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #e5e7eb;
+      border-radius: 5px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      background: #4f46e5;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      background: #4f46e5;
+      border-radius: 50%;
+      cursor: pointer;
+      border: none;
+    }
+    /* Remove number input arrows */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    /* Custom switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 24px;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #e5e7eb;
+      transition: .4s;
+      border-radius: 24px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+    input:checked + .slider {
+      background-color: #4f46e5;
+    }
+    input:checked + .slider:before {
+      transform: translateX(24px);
+    }
+    /* Book card hover effect */
+    .book-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .book-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+    /* Category pill hover effect */
+    .category-pill {
+      transition: all 0.3s ease;
+    }
+    .category-pill:hover {
+      background-color: #4f46e5;
+      color: white;
+    }
+    /* Star rating styles */
+    .star-rating {
+      display: flex;
+      align-items: center;
+    }
+    .star-rating input {
+      display: none;
+    }
+    .star-rating label {
+      cursor: pointer;
+      width: 20px;
+      height: 20px;
+      background-color: transparent;
+      position: relative;
+    }
+    .star-rating label:before {
+      content: "\ea77";
+      font-family: remixicon;
+      font-size: 20px;
+      color: #d1d5db;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+    .star-rating input:checked ~ label:before,
+    .star-rating label:hover ~ label:before,
+    .star-rating label:hover:before {
+      content: "\ea77";
+      color: #fbbf24;
+    }
+    /* Mobile filter drawer */
+    .filter-drawer {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 50;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+    .filter-drawer.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .filter-drawer-content {
+      position: fixed;
+      left: -280px;
+      top: 0;
+      width: 280px;
+      height: 100%;
+      background-color: white;
+      z-index: 51;
+      transition: left 0.3s ease;
+      overflow-y: auto;
+    }
+    .filter-drawer.open .filter-drawer-content {
+      left: 0;
+    }
+  </style>
+</head>
+<body class="bg-gray-50">
+<!-- Navigation -->
+<nav class="bg-white shadow-sm">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between h-16">
+      <div class="flex items-center">
+        <a href="https://readdy.ai/home/6111a448-234d-4853-964e-e5d0911cbfb2/17e706c1-b8ec-4057-bdfe-f918382e6fe2" data-readdy="true" class="text-2xl font-['Pacifico'] text-primary">logo</a>
+        <div class="hidden md:ml-10 md:flex md:space-x-8">
+          <a href="https://readdy.ai/home/6111a448-234d-4853-964e-e5d0911cbfb2/17e706c1-b8ec-4057-bdfe-f918382e6fe2" data-readdy="true" class="border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 inline-flex items-center px-1 pt-1 text-sm font-medium">Home</a>
+          <a href="#" class="border-b-2 border-primary text-gray-900 inline-flex items-center px-1 pt-1 text-sm font-medium">Browse Collection</a>
+          <a href="#" class="border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 inline-flex items-center px-1 pt-1 text-sm font-medium">New Releases</a>
+          <a href="#" class="border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 inline-flex items-center px-1 pt-1 text-sm font-medium">Best Sellers</a>
+        </div>
+      </div>
+      <div class="flex items-center">
+        <div class="hidden md:flex md:items-center md:space-x-4">
+          <div class="relative">
+            <input type="text" placeholder="Search books..." class="w-64 pl-10 pr-4 py-2 border border-gray-300 rounded-button focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary text-sm">
+            <div class="absolute left-3 top-2.5 w-5 h-5 flex items-center justify-center text-gray-400">
+              <i class="ri-search-line"></i>
+            </div>
+          </div>
+          <a href="#" class="text-gray-500 hover:text-gray-700 p-2 rounded-full">
+            <div class="w-6 h-6 flex items-center justify-center">
+              <i class="ri-heart-line"></i>
+            </div>
+          </a>
+          <a href="#" class="text-gray-500 hover:text-gray-700 p-2 rounded-full relative">
+            <div class="w-6 h-6 flex items-center justify-center">
+              <i class="ri-shopping-cart-line"></i>
+            </div>
+            <span class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-primary rounded-full">3</span>
+          </a>
+          <a href="#" class="ml-4 px-4 py-2 border border-transparent rounded-button shadow-sm text-sm font-medium text-white bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary whitespace-nowrap">Sign In</a>
+        </div>
+        <div class="flex md:hidden">
+          <button type="button" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary">
+            <div class="w-6 h-6 flex items-center justify-center">
+              <i class="ri-menu-line"></i>
+            </div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+  <div class="flex flex-col md:flex-row">
+    <!-- Filter Sidebar (Desktop) -->
+    <div class="hidden md:block w-72 flex-shrink-0 pr-8">
+      <div class="sticky top-8">
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+          <div class="flex justify-between items-center mb-6">
+            <h3 class="text-lg font-semibold text-gray-900">Filters</h3>
+            <button id="reset-filters" class="text-sm text-primary hover:text-primary/80">Reset All</button>
+          </div>
+
+          <!-- Categories Filter -->
+          <div class="mb-6">
+            <h4 class="text-sm font-medium text-gray-900 mb-3">Categories</h4>
+            <div class="space-y-2">
+              <label class="custom-checkbox flex items-center">
+                <input type="checkbox" checked>
+                <span class="checkmark"></span>
+                <span class="ml-2 text-sm text-gray-700">Fiction (245)</span>
+              </label>
+              <label class="custom-checkbox flex items-center">
+                <input type="checkbox">
+                <span class="checkmark"></span>
+                <span class="ml-2 text-sm text-gray-700">Non-Fiction (187)</span>
+              </label>
+              <label class="custom-checkbox flex items-center">
+                <input type="checkbox">
+                <span class="checkmark"></span>
+                <span class="ml-2 text-sm text-gray-700">Science Fiction (98)</span>
+              </label>
+              <label class="custom-checkbox flex items-center">
+                <input type="checkbox">
+                <span class="checkmark"></span>
+                <span class="ml-2 text-sm text-gray-700">Mystery (124)</span>
+              </label>
+              <label class="custom-checkbox flex items-center">
+                <input type="checkbox">
+                <span class="checkmark"></span>
+                <span class="ml-2 text-sm text-gray-700">Romance (112)</span>
+              </label>
+              <label class="custom-checkbox flex items-center">
+                <input type="checkbox">
+                <span class="checkmark"></span>
+                <span class="ml-2 text-sm text-gray-700">Biography (76)</span>
+              </label>
+            </div>
+            <button class="text-sm text-primary hover:text-primary/80 mt-2">Show more</button>
+          </div>
+
+          <!-- Price Range Filter -->
+          <div class="mb-6">
+            <h4 class="text-sm font-medium text-gray-900 mb-3">Price Range</h4>
+            <div class="mb-4">
+              <input type="range" min="0" max="100" value="75" class="w-full" id="price-range">
+            </div>
+            <div class="flex items-center justify-between">
+              <div class="w-1/2 pr-2">
+                <label class="text-xs text-gray-500 mb-1 block">Min</label>
+                <input type="number" value="0" min="0" max="100" class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+              </div>
+              <div class="w-1/2 pl-2">
+                <label class="text-xs text-gray-500 mb-1 block">Max</label>
+                <input type="number" value="75" min="0" max="100" class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+              </div>
+            </div>
+          </div>
+
+          <!-- Rating Filter -->
+          <div class="mb-6">
+            <h4 class="text-sm font-medium text-gray-900 mb-3">Rating</h4>
+            <div class="space-y-2">
+              <label class="custom-checkbox flex items-center">
+                <input type="checkbox">
+                <span class="checkmark"></span>
+                <div class="ml-2 flex items-center">
+                  <div class="flex text-yellow-400">
+                    <div class="w-4 h-4 flex items-center justify-center">
+                      <i class="ri-star-fill"></i>
+                    </div>
+                    <div class="w-4 h-4 flex items-center justify-center">
+                      <i class="ri-star-fill"></i>
+                    </div>
+                    <div class="w-4 h-4 flex items-center justify-center">
+                      <i class="ri-star-fill"></i>
+                    </div>
+                    <div class="w-4 h-4 flex items-center justify-center">
+                      <i class="ri-star-fill"></i>
+                    </div>
+                    <div class="w-4 h-4 flex items-center justify-center">
+                      <i class="ri-star-fill"></i>
+                    </div>
+                  </div>
+                  <span class="text-sm text-gray-700 ml-1">(86)</span>
+                </div>
+              </label>
+              <label class="custom-checkbox flex items-center">
+                <input type="checkbox" checked>
+                <span class="checkmark"></span>
+                <div class="ml-2 flex items-center">
+                  <div class="flex text-yellow-400">
+                    <div class="w-4 h-4 flex items-center justify-center">
+                      <i class="ri-star-fill"></i>
+                    </div>
+                    <div class="w-4 h-4 flex items-center justify-center">
+                      <i class="ri-star-fill"></i>
+                    </div>
+                    <div class="w-4 h-4 flex items-center justify-center">
+                      <i class="ri-star-fill"></i>
+                    </div>
+                    <div class="w-4 h-4 flex items-center justify-center">
+                      <i class="ri-star-fill"></i>
+                    </div>
+                    <div class="w-4 h-4 flex items-center justify-center">
+                      <i class="ri-star-line"></i>
+                    </div>
+                  </div>
+                  <span class="text-sm text-gray-700 ml-1">(143)</span>
+                </div>
+              </label>
+              <label class="custom-checkbox flex items-center">
+                <input type="checkbox">
+                <span class="checkmark"></span>
+                <div class="ml-2 flex items-center">
+                  <div class="flex text-yellow-400">
+                    <div class="w-4 h-4 flex items-center justify-center">
+                      <i class="ri-star-fill"></i>
+                    </div>
+                    <div class="w-4 h-4 flex items-center justify-center">
+                      <i class="ri-star-fill"></i>
+                    </div>
+                    <div class="w-4 h-4 flex items-center justify-center">
+                      <i class="ri-star-fill"></i>
+                    </div>
+                    <div class="w-4 h-4 flex items-center justify-center">
+                      <i class="ri-star-line"></i>
+                    </div>
+                    <div class="w-4 h-4 flex items-center justify-center">
+                      <i class="ri-star-line"></i>
+                    </div>
+                  </div>
+                  <span class="text-sm text-gray-700 ml-1">(218)</span>
+                </div>
+              </label>
+              <label class="custom-checkbox flex items-center">
+                <input type="checkbox">
+                <span class="checkmark"></span>
+                <div class="ml-2 flex items-center">
+                  <div class="flex text-yellow-400">
+                    <div class="w-4 h-4 flex items-center justify-center">
+                      <i class="ri-star-fill"></i>
+                    </div>
+                    <div class="w-4 h-4 flex items-center justify-center">
+                      <i class="ri-star-fill"></i>
+                    </div>
+                    <div class="w-4 h-4 flex items-center justify-center">
+                      <i class="ri-star-line"></i>
+                    </div>
+                    <div class="w-4 h-4 flex items-center justify-center">
+                      <i class="ri-star-line"></i>
+                    </div>
+                    <div class="w-4 h-4 flex items-center justify-center">
+                      <i class="ri-star-line"></i>
+                    </div>
+                  </div>
+                  <span class="text-sm text-gray-700 ml-1">(97)</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Authors Filter -->
+          <div class="mb-6">
+            <h4 class="text-sm font-medium text-gray-900 mb-3">Authors</h4>
+            <div class="space-y-2">
+              <label class="custom-checkbox flex items-center">
+                <input type="checkbox">
+                <span class="checkmark"></span>
+                <span class="ml-2 text-sm text-gray-700">J.K. Rowling (24)</span>
+              </label>
+              <label class="custom-checkbox flex items-center">
+                <input type="checkbox" checked>
+                <span class="checkmark"></span>
+                <span class="ml-2 text-sm text-gray-700">Stephen King (36)</span>
+              </label>
+              <label class="custom-checkbox flex items-center">
+                <input type="checkbox">
+                <span class="checkmark"></span>
+                <span class="ml-2 text-sm text-gray-700">James Patterson (29)</span>
+              </label>
+              <label class="custom-checkbox flex items-center">
+                <input type="checkbox">
+                <span class="checkmark"></span>
+                <span class="ml-2 text-sm text-gray-700">Danielle Steel (18)</span>
+              </label>
+              <label class="custom-checkbox flex items-center">
+                <input type="checkbox">
+                <span class="checkmark"></span>
+                <span class="ml-2 text-sm text-gray-700">Colleen Hoover (15)</span>
+              </label>
+            </div>
+            <button class="text-sm text-primary hover:text-primary/80 mt-2">Show more</button>
+          </div>
+
+          <button class="w-full py-2.5 bg-primary text-white font-medium rounded-button shadow-sm hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary whitespace-nowrap">Apply Filters</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Filter Button -->
+    <div class="md:hidden mb-4">
+      <button id="mobile-filter-button" class="flex items-center justify-center w-full py-2.5 bg-white border border-gray-300 rounded-button text-gray-700 font-medium shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary whitespace-nowrap">
+        <div class="w-5 h-5 flex items-center justify-center mr-2">
+          <i class="ri-filter-3-line"></i>
+        </div>
+        Filters
+      </button>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="flex-1">
+      <!-- Header -->
+      <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6">
+          <div>
+            <h1 class="text-2xl font-bold text-gray-900">Browse Collection</h1>
+            <p class="text-sm text-gray-500 mt-1">Showing 1-12 of 1,245 books</p>
+          </div>
+          <div class="flex items-center mt-4 sm:mt-0">
+            <div class="relative mr-4">
+              <select class="appearance-none bg-white border border-gray-300 rounded-button py-2 pl-3 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+                <option>Popularity</option>
+                <option>Price: Low to High</option>
+                <option>Price: High to Low</option>
+                <option>Newest</option>
+              </select>
+              <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-arrow-down-s-line"></i>
+                </div>
+              </div>
+            </div>
+            <div class="flex bg-gray-100 rounded-full p-1">
+              <button id="grid-view" class="p-1.5 rounded-full bg-white shadow-sm">
+                <div class="w-4 h-4 flex items-center justify-center text-gray-700">
+                  <i class="ri-grid-line"></i>
+                </div>
+              </button>
+              <button id="list-view" class="p-1.5 rounded-full">
+                <div class="w-4 h-4 flex items-center justify-center text-gray-500">
+                  <i class="ri-list-check"></i>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid View -->
+      <div id="grid-view-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Book 1 -->
+        <div class="book-card bg-white rounded-lg overflow-hidden shadow-sm">
+          <div class="relative">
+            <img src="https://readdy.ai/api/search-image?query=professional%252520book%252520cover%252520design%252520for%252520a%252520modern%252520novel%252520with%252520minimalist%252520style%25252C%252520clean%252520typography%25252C%252520subtle%252520color%252520palette%25252C%252520on%252520plain%252520white%252520background%25252C%252520high%252520quality%252520product%252520photography&width=300&height=450&seq=1&orientation=portrait" alt="Book cover" class="w-full h-64 object-cover object-top">
+            <div class="absolute top-2 right-2 bg-primary text-white text-xs font-bold px-2 py-1 rounded">BESTSELLER</div>
+          </div>
+          <div class="p-4">
+            <h3 class="text-lg font-semibold text-gray-900 mb-1">The Silent Echo</h3>
+            <p class="text-sm text-gray-600 mb-2">by Elizabeth Mitchell</p>
+            <div class="flex items-center mb-3">
+              <div class="flex text-yellow-400">
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-half-fill"></i>
+                </div>
+              </div>
+              <span class="text-xs text-gray-500 ml-1">(42)</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-lg font-bold text-gray-900">$18.99</span>
+              <div class="flex space-x-2">
+                <button class="p-2 text-gray-500 hover:text-gray-700 bg-gray-100 rounded-full hover:bg-gray-200 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-eye-line"></i>
+                  </div>
+                </button>
+                <button class="p-2 text-white bg-primary rounded-full hover:bg-primary/90 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-shopping-cart-line"></i>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Book 2 -->
+        <div class="book-card bg-white rounded-lg overflow-hidden shadow-sm">
+          <div class="relative">
+            <img src="https://readdy.ai/api/search-image?query=professional%252520book%252520cover%252520design%252520for%252520a%252520business%252520book%252520with%252520minimalist%252520style%25252C%252520clean%252520typography%25252C%252520subtle%252520blue%252520color%252520palette%25252C%252520on%252520plain%252520white%252520background%25252C%252520high%252520quality%252520product%252520photography&width=300&height=450&seq=2&orientation=portrait" alt="Book cover" class="w-full h-64 object-cover object-top">
+            <div class="absolute top-2 right-2 bg-yellow-500 text-white text-xs font-bold px-2 py-1 rounded">20% OFF</div>
+          </div>
+          <div class="p-4">
+            <h3 class="text-lg font-semibold text-gray-900 mb-1">The Business Mind</h3>
+            <p class="text-sm text-gray-600 mb-2">by Robert Johnson</p>
+            <div class="flex items-center mb-3">
+              <div class="flex text-yellow-400">
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-line"></i>
+                </div>
+              </div>
+              <span class="text-xs text-gray-500 ml-1">(28)</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <div>
+                <span class="text-lg font-bold text-gray-900">$19.99</span>
+                <span class="text-sm text-gray-500 line-through ml-2">$24.99</span>
+              </div>
+              <div class="flex space-x-2">
+                <button class="p-2 text-gray-500 hover:text-gray-700 bg-gray-100 rounded-full hover:bg-gray-200 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-eye-line"></i>
+                  </div>
+                </button>
+                <button class="p-2 text-white bg-primary rounded-full hover:bg-primary/90 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-shopping-cart-line"></i>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Book 3 -->
+        <div class="book-card bg-white rounded-lg overflow-hidden shadow-sm">
+          <div class="relative">
+            <img src="https://readdy.ai/api/search-image?query=professional%252520book%252520cover%252520design%252520for%252520a%252520science%252520fiction%252520novel%252520with%252520minimalist%252520style%25252C%252520clean%252520typography%25252C%252520subtle%252520dark%252520color%252520palette%25252C%252520on%252520plain%252520white%252520background%25252C%252520high%252520quality%252520product%252520photography&width=300&height=450&seq=3&orientation=portrait" alt="Book cover" class="w-full h-64 object-cover object-top">
+          </div>
+          <div class="p-4">
+            <h3 class="text-lg font-semibold text-gray-900 mb-1">Beyond the Stars</h3>
+            <p class="text-sm text-gray-600 mb-2">by James Anderson</p>
+            <div class="flex items-center mb-3">
+              <div class="flex text-yellow-400">
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+              </div>
+              <span class="text-xs text-gray-500 ml-1">(56)</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-lg font-bold text-gray-900">$21.50</span>
+              <div class="flex space-x-2">
+                <button class="p-2 text-gray-500 hover:text-gray-700 bg-gray-100 rounded-full hover:bg-gray-200 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-eye-line"></i>
+                  </div>
+                </button>
+                <button class="p-2 text-white bg-primary rounded-full hover:bg-primary/90 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-shopping-cart-line"></i>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Book 4 -->
+        <div class="book-card bg-white rounded-lg overflow-hidden shadow-sm">
+          <div class="relative">
+            <img src="https://readdy.ai/api/search-image?query=professional%252520book%252520cover%252520design%252520for%252520a%252520historical%252520fiction%252520novel%252520with%252520minimalist%252520style%25252C%252520clean%252520typography%25252C%252520subtle%252520warm%252520color%252520palette%25252C%252520on%252520plain%252520white%252520background%25252C%252520high%252520quality%252520product%252520photography&width=300&height=450&seq=4&orientation=portrait" alt="Book cover" class="w-full h-64 object-cover object-top">
+            <div class="absolute top-2 right-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded">NEW</div>
+          </div>
+          <div class="p-4">
+            <h3 class="text-lg font-semibold text-gray-900 mb-1">Whispers of History</h3>
+            <p class="text-sm text-gray-600 mb-2">by Sarah Williams</p>
+            <div class="flex items-center mb-3">
+              <div class="flex text-yellow-400">
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-half-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-line"></i>
+                </div>
+              </div>
+              <span class="text-xs text-gray-500 ml-1">(19)</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-lg font-bold text-gray-900">$19.95</span>
+              <div class="flex space-x-2">
+                <button class="p-2 text-gray-500 hover:text-gray-700 bg-gray-100 rounded-full hover:bg-gray-200 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-eye-line"></i>
+                  </div>
+                </button>
+                <button class="p-2 text-white bg-primary rounded-full hover:bg-primary/90 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-shopping-cart-line"></i>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Book 5 -->
+        <div class="book-card bg-white rounded-lg overflow-hidden shadow-sm">
+          <div class="relative">
+            <img src="https://readdy.ai/api/search-image?query=professional%252520book%252520cover%252520design%252520for%252520a%252520self-help%252520book%252520with%252520minimalist%252520style%25252C%252520clean%252520typography%25252C%252520subtle%252520green%252520color%252520palette%25252C%252520on%252520plain%252520white%252520background%25252C%252520high%252520quality%252520product%252520photography&width=300&height=450&seq=5&orientation=portrait" alt="Book cover" class="w-full h-64 object-cover object-top">
+          </div>
+          <div class="p-4">
+            <h3 class="text-lg font-semibold text-gray-900 mb-1">Mindful Living</h3>
+            <p class="text-sm text-gray-600 mb-2">by Jennifer Parker</p>
+            <div class="flex items-center mb-3">
+              <div class="flex text-yellow-400">
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-line"></i>
+                </div>
+              </div>
+              <span class="text-xs text-gray-500 ml-1">(34)</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-lg font-bold text-gray-900">$16.99</span>
+              <div class="flex space-x-2">
+                <button class="p-2 text-gray-500 hover:text-gray-700 bg-gray-100 rounded-full hover:bg-gray-200 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-eye-line"></i>
+                  </div>
+                </button>
+                <button class="p-2 text-white bg-primary rounded-full hover:bg-primary/90 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-shopping-cart-line"></i>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Book 6 -->
+        <div class="book-card bg-white rounded-lg overflow-hidden shadow-sm">
+          <div class="relative">
+            <img src="https://readdy.ai/api/search-image?query=professional%252520book%252520cover%252520design%252520for%252520a%252520mystery%252520thriller%252520novel%252520with%252520minimalist%252520style%25252C%252520clean%252520typography%25252C%252520subtle%252520red%252520color%252520palette%25252C%252520on%252520plain%252520white%252520background%25252C%252520high%252520quality%252520product%252520photography&width=300&height=450&seq=6&orientation=portrait" alt="Book cover" class="w-full h-64 object-cover object-top">
+            <div class="absolute top-2 right-2 bg-yellow-500 text-white text-xs font-bold px-2 py-1 rounded">15% OFF</div>
+          </div>
+          <div class="p-4">
+            <h3 class="text-lg font-semibold text-gray-900 mb-1">The Last Detective</h3>
+            <p class="text-sm text-gray-600 mb-2">by Michael Reynolds</p>
+            <div class="flex items-center mb-3">
+              <div class="flex text-yellow-400">
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-line"></i>
+                </div>
+              </div>
+              <span class="text-xs text-gray-500 ml-1">(47)</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <div>
+                <span class="text-lg font-bold text-gray-900">$18.70</span>
+                <span class="text-sm text-gray-500 line-through ml-2">$22.00</span>
+              </div>
+              <div class="flex space-x-2">
+                <button class="p-2 text-gray-500 hover:text-gray-700 bg-gray-100 rounded-full hover:bg-gray-200 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-eye-line"></i>
+                  </div>
+                </button>
+                <button class="p-2 text-white bg-primary rounded-full hover:bg-primary/90 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-shopping-cart-line"></i>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Book 7 -->
+        <div class="book-card bg-white rounded-lg overflow-hidden shadow-sm">
+          <div class="relative">
+            <img src="https://readdy.ai/api/search-image?query=professional%252520book%252520cover%252520design%252520for%252520a%252520fantasy%252520novel%252520with%252520minimalist%252520style%25252C%252520clean%252520typography%25252C%252520subtle%252520purple%252520color%252520palette%25252C%252520on%252520plain%252520white%252520background%25252C%252520high%252520quality%252520product%252520photography&width=300&height=450&seq=7&orientation=portrait" alt="Book cover" class="w-full h-64 object-cover object-top">
+          </div>
+          <div class="p-4">
+            <h3 class="text-lg font-semibold text-gray-900 mb-1">Realm of Shadows</h3>
+            <p class="text-sm text-gray-600 mb-2">by Alexandra Morgan</p>
+            <div class="flex items-center mb-3">
+              <div class="flex text-yellow-400">
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-half-fill"></i>
+                </div>
+              </div>
+              <span class="text-xs text-gray-500 ml-1">(62)</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-lg font-bold text-gray-900">$23.99</span>
+              <div class="flex space-x-2">
+                <button class="p-2 text-gray-500 hover:text-gray-700 bg-gray-100 rounded-full hover:bg-gray-200 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-eye-line"></i>
+                  </div>
+                </button>
+                <button class="p-2 text-white bg-primary rounded-full hover:bg-primary/90 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-shopping-cart-line"></i>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Book 8 -->
+        <div class="book-card bg-white rounded-lg overflow-hidden shadow-sm">
+          <div class="relative">
+            <img src="https://readdy.ai/api/search-image?query=professional%252520book%252520cover%252520design%252520for%252520a%252520romance%252520novel%252520with%252520minimalist%252520style%25252C%252520clean%252520typography%25252C%252520subtle%252520pink%252520color%252520palette%25252C%252520on%252520plain%252520white%252520background%25252C%252520high%252520quality%252520product%252520photography&width=300&height=450&seq=8&orientation=portrait" alt="Book cover" class="w-full h-64 object-cover object-top">
+            <div class="absolute top-2 right-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded">NEW</div>
+          </div>
+          <div class="p-4">
+            <h3 class="text-lg font-semibold text-gray-900 mb-1">Summer Love</h3>
+            <p class="text-sm text-gray-600 mb-2">by Emily Collins</p>
+            <div class="flex items-center mb-3">
+              <div class="flex text-yellow-400">
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-line"></i>
+                </div>
+              </div>
+              <span class="text-xs text-gray-500 ml-1">(23)</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-lg font-bold text-gray-900">$17.50</span>
+              <div class="flex space-x-2">
+                <button class="p-2 text-gray-500 hover:text-gray-700 bg-gray-100 rounded-full hover:bg-gray-200 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-eye-line"></i>
+                  </div>
+                </button>
+                <button class="p-2 text-white bg-primary rounded-full hover:bg-primary/90 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-shopping-cart-line"></i>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Book 9 -->
+        <div class="book-card bg-white rounded-lg overflow-hidden shadow-sm">
+          <div class="relative">
+            <img src="https://readdy.ai/api/search-image?query=professional%252520book%252520cover%252520design%252520for%252520a%252520biography%252520book%252520with%252520minimalist%252520style%25252C%252520clean%252520typography%25252C%252520subtle%252520beige%252520color%252520palette%25252C%252520on%252520plain%252520white%252520background%25252C%252520high%252520quality%252520product%252520photography&width=300&height=450&seq=9&orientation=portrait" alt="Book cover" class="w-full h-64 object-cover object-top">
+          </div>
+          <div class="p-4">
+            <h3 class="text-lg font-semibold text-gray-900 mb-1">Uncharted Journey</h3>
+            <p class="text-sm text-gray-600 mb-2">by Thomas Wilson</p>
+            <div class="flex items-center mb-3">
+              <div class="flex text-yellow-400">
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-line"></i>
+                </div>
+              </div>
+              <span class="text-xs text-gray-500 ml-1">(39)</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-lg font-bold text-gray-900">$25.99</span>
+              <div class="flex space-x-2">
+                <button class="p-2 text-gray-500 hover:text-gray-700 bg-gray-100 rounded-full hover:bg-gray-200 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-eye-line"></i>
+                  </div>
+                </button>
+                <button class="p-2 text-white bg-primary rounded-full hover:bg-primary/90 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-shopping-cart-line"></i>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Book 10 -->
+        <div class="book-card bg-white rounded-lg overflow-hidden shadow-sm">
+          <div class="relative">
+            <img src="https://readdy.ai/api/search-image?query=professional%252520book%252520cover%252520design%252520for%252520a%252520poetry%252520book%252520with%252520minimalist%252520style%25252C%252520clean%252520typography%25252C%252520subtle%252520blue%252520color%252520palette%25252C%252520on%252520plain%252520white%252520background%25252C%252520high%252520quality%252520product%252520photography&width=300&height=450&seq=10&orientation=portrait" alt="Book cover" class="w-full h-64 object-cover object-top">
+          </div>
+          <div class="p-4">
+            <h3 class="text-lg font-semibold text-gray-900 mb-1">Whispers in the Wind</h3>
+            <p class="text-sm text-gray-600 mb-2">by Olivia Bennett</p>
+            <div class="flex items-center mb-3">
+              <div class="flex text-yellow-400">
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-half-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-line"></i>
+                </div>
+              </div>
+              <span class="text-xs text-gray-500 ml-1">(17)</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-lg font-bold text-gray-900">$14.99</span>
+              <div class="flex space-x-2">
+                <button class="p-2 text-gray-500 hover:text-gray-700 bg-gray-100 rounded-full hover:bg-gray-200 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-eye-line"></i>
+                  </div>
+                </button>
+                <button class="p-2 text-white bg-primary rounded-full hover:bg-primary/90 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-shopping-cart-line"></i>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Book 11 -->
+        <div class="book-card bg-white rounded-lg overflow-hidden shadow-sm">
+          <div class="relative">
+            <img src="https://readdy.ai/api/search-image?query=professional%252520book%252520cover%252520design%252520for%252520a%252520cooking%252520book%252520with%252520minimalist%252520style%25252C%252520clean%252520typography%25252C%252520subtle%252520orange%252520color%252520palette%25252C%252520on%252520plain%252520white%252520background%25252C%252520high%252520quality%252520product%252520photography&width=300&height=450&seq=11&orientation=portrait" alt="Book cover" class="w-full h-64 object-cover object-top">
+            <div class="absolute top-2 right-2 bg-yellow-500 text-white text-xs font-bold px-2 py-1 rounded">25% OFF</div>
+          </div>
+          <div class="p-4">
+            <h3 class="text-lg font-semibold text-gray-900 mb-1">Culinary Journeys</h3>
+            <p class="text-sm text-gray-600 mb-2">by Chef David Chen</p>
+            <div class="flex items-center mb-3">
+              <div class="flex text-yellow-400">
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-line"></i>
+                </div>
+              </div>
+              <span class="text-xs text-gray-500 ml-1">(51)</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <div>
+                <span class="text-lg font-bold text-gray-900">$29.99</span>
+                <span class="text-sm text-gray-500 line-through ml-2">$39.99</span>
+              </div>
+              <div class="flex space-x-2">
+                <button class="p-2 text-gray-500 hover:text-gray-700 bg-gray-100 rounded-full hover:bg-gray-200 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-eye-line"></i>
+                  </div>
+                </button>
+                <button class="p-2 text-white bg-primary rounded-full hover:bg-primary/90 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-shopping-cart-line"></i>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Book 12 -->
+        <div class="book-card bg-white rounded-lg overflow-hidden shadow-sm">
+          <div class="relative">
+            <img src="https://readdy.ai/api/search-image?query=professional%252520book%252520cover%252520design%252520for%252520a%252520travel%252520book%252520with%252520minimalist%252520style%25252C%252520clean%252520typography%25252C%252520subtle%252520teal%252520color%252520palette%25252C%252520on%252520plain%252520white%252520background%25252C%252520high%252520quality%252520product%252520photography&width=300&height=450&seq=12&orientation=portrait" alt="Book cover" class="w-full h-64 object-cover object-top">
+          </div>
+          <div class="p-4">
+            <h3 class="text-lg font-semibold text-gray-900 mb-1">World Explorer</h3>
+            <p class="text-sm text-gray-600 mb-2">by Nathan Carter</p>
+            <div class="flex items-center mb-3">
+              <div class="flex text-yellow-400">
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-star-fill"></i>
+                </div>
+              </div>
+              <span class="text-xs text-gray-500 ml-1">(73)</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-lg font-bold text-gray-900">$27.50</span>
+              <div class="flex space-x-2">
+                <button class="p-2 text-gray-500 hover:text-gray-700 bg-gray-100 rounded-full hover:bg-gray-200 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-eye-line"></i>
+                  </div>
+                </button>
+                <button class="p-2 text-white bg-primary rounded-full hover:bg-primary/90 !rounded-button">
+                  <div class="w-5 h-5 flex items-center justify-center">
+                    <i class="ri-shopping-cart-line"></i>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- List View (Hidden by default) -->
+      <div id="list-view-container" class="hidden space-y-6">
+        <!-- Book 1 List View -->
+        <div class="book-card bg-white rounded-lg overflow-hidden shadow-sm">
+          <div class="flex flex-col md:flex-row">
+            <div class="md:w-1/4 relative">
+              <img src="https://readdy.ai/api/search-image?query=professional%252520book%252520cover%252520design%252520for%252520a%252520modern%252520novel%252520with%252520minimalist%252520style%25252C%252520clean%252520typography%25252C%252520subtle%252520color%252520palette%25252C%252520on%252520plain%252520white%252520background%25252C%252520high%252520quality%252520product%252520photography&width=300&height=450&seq=1&orientation=portrait" alt="Book cover" class="w-full h-64 md:h-full object-cover object-top">
+              <div class="absolute top-2 right-2 bg-primary text-white text-xs font-bold px-2 py-1 rounded">BESTSELLER</div>
+            </div>
+            <div class="md:w-3/4 p-6">
+              <div class="flex flex-col h-full justify-between">
+                <div>
+                  <div class="flex justify-between items-start">
+                    <div>
+                      <h3 class="text-xl font-semibold text-gray-900 mb-1">The Silent Echo</h3>
+                      <p class="text-sm text-gray-600 mb-2">by Elizabeth Mitchell</p>
+                    </div>
+                    <span class="text-xl font-bold text-gray-900">$18.99</span>
+                  </div>
+                  <div class="flex items-center mb-4">
+                    <div class="flex text-yellow-400">
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-fill"></i>
+                      </div>
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-fill"></i>
+                      </div>
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-fill"></i>
+                      </div>
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-fill"></i>
+                      </div>
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-half-fill"></i>
+                      </div>
+                    </div>
+                    <span class="text-xs text-gray-500 ml-1">(42 reviews)</span>
+                  </div>
+                  <p class="text-gray-700 mb-6">A haunting tale of mystery and intrigue, where silence speaks louder than words. When journalist Amelia Hayes returns to her hometown to investigate a series of disappearances, she uncovers secrets that have been buried for decades.</p>
+                  <div class="flex flex-wrap gap-2 mb-6">
+                    <span class="px-3 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">Fiction</span>
+                    <span class="px-3 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">Mystery</span>
+                    <span class="px-3 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">Thriller</span>
+                  </div>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                  <button class="px-6 py-2.5 bg-primary text-white font-medium rounded-button shadow-sm hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary whitespace-nowrap flex items-center justify-center">
+                    <div class="w-5 h-5 flex items-center justify-center mr-2">
+                      <i class="ri-shopping-cart-line"></i>
+                    </div>
+                    Add to Cart
+                  </button>
+                  <button class="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-medium rounded-button shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary whitespace-nowrap flex items-center justify-center">
+                    <div class="w-5 h-5 flex items-center justify-center mr-2">
+                      <i class="ri-eye-line"></i>
+                    </div>
+                    Quick View
+                  </button>
+                  <button class="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-medium rounded-button shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary whitespace-nowrap flex items-center justify-center">
+                    <div class="w-5 h-5 flex items-center justify-center mr-2">
+                      <i class="ri-heart-line"></i>
+                    </div>
+                    Add to Wishlist
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Book 2 List View -->
+        <div class="book-card bg-white rounded-lg overflow-hidden shadow-sm">
+          <div class="flex flex-col md:flex-row">
+            <div class="md:w-1/4 relative">
+              <img src="https://readdy.ai/api/search-image?query=professional%252520book%252520cover%252520design%252520for%252520a%252520business%252520book%252520with%252520minimalist%252520style%25252C%252520clean%252520typography%25252C%252520subtle%252520blue%252520color%252520palette%25252C%252520on%252520plain%252520white%252520background%25252C%252520high%252520quality%252520product%252520photography&width=300&height=450&seq=2&orientation=portrait" alt="Book cover" class="w-full h-64 md:h-full object-cover object-top">
+              <div class="absolute top-2 right-2 bg-yellow-500 text-white text-xs font-bold px-2 py-1 rounded">20% OFF</div>
+            </div>
+            <div class="md:w-3/4 p-6">
+              <div class="flex flex-col h-full justify-between">
+                <div>
+                  <div class="flex justify-between items-start">
+                    <div>
+                      <h3 class="text-xl font-semibold text-gray-900 mb-1">The Business Mind</h3>
+                      <p class="text-sm text-gray-600 mb-2">by Robert Johnson</p>
+                    </div>
+                    <div>
+                      <span class="text-xl font-bold text-gray-900">$19.99</span>
+                      <span class="text-sm text-gray-500 line-through ml-2">$24.99</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center mb-4">
+                    <div class="flex text-yellow-400">
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-fill"></i>
+                      </div>
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-fill"></i>
+                      </div>
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-fill"></i>
+                      </div>
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-fill"></i>
+                      </div>
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-line"></i>
+                      </div>
+                    </div>
+                    <span class="text-xs text-gray-500 ml-1">(28 reviews)</span>
+                  </div>
+                  <p class="text-gray-700 mb-6">Unlock the secrets of successful entrepreneurs and business leaders. This comprehensive guide provides practical strategies for developing a growth mindset, making better decisions, and achieving your professional goals.</p>
+                  <div class="flex flex-wrap gap-2 mb-6">
+                    <span class="px-3 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">Business</span>
+                    <span class="px-3 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">Self-Help</span>
+                    <span class="px-3 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">Leadership</span>
+                  </div>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                  <button class="px-6 py-2.5 bg-primary text-white font-medium rounded-button shadow-sm hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary whitespace-nowrap flex items-center justify-center">
+                    <div class="w-5 h-5 flex items-center justify-center mr-2">
+                      <i class="ri-shopping-cart-line"></i>
+                    </div>
+                    Add to Cart
+                  </button>
+                  <button class="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-medium rounded-button shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary whitespace-nowrap flex items-center justify-center">
+                    <div class="w-5 h-5 flex items-center justify-center mr-2">
+                      <i class="ri-eye-line"></i>
+                    </div>
+                    Quick View
+                  </button>
+                  <button class="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-medium rounded-button shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary whitespace-nowrap flex items-center justify-center">
+                    <div class="w-5 h-5 flex items-center justify-center mr-2">
+                      <i class="ri-heart-line"></i>
+                    </div>
+                    Add to Wishlist
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Book 3 List View -->
+        <div class="book-card bg-white rounded-lg overflow-hidden shadow-sm">
+          <div class="flex flex-col md:flex-row">
+            <div class="md:w-1/4 relative">
+              <img src="https://readdy.ai/api/search-image?query=professional%252520book%252520cover%252520design%252520for%252520a%252520science%252520fiction%252520novel%252520with%252520minimalist%252520style%25252C%252520clean%252520typography%25252C%252520subtle%252520dark%252520color%252520palette%25252C%252520on%252520plain%252520white%252520background%25252C%252520high%252520quality%252520product%252520photography&width=300&height=450&seq=3&orientation=portrait" alt="Book cover" class="w-full h-64 md:h-full object-cover object-top">
+            </div>
+            <div class="md:w-3/4 p-6">
+              <div class="flex flex-col h-full justify-between">
+                <div>
+                  <div class="flex justify-between items-start">
+                    <div>
+                      <h3 class="text-xl font-semibold text-gray-900 mb-1">Beyond the Stars</h3>
+                      <p class="text-sm text-gray-600 mb-2">by James Anderson</p>
+                    </div>
+                    <span class="text-xl font-bold text-gray-900">$21.50</span>
+                  </div>
+                  <div class="flex items-center mb-4">
+                    <div class="flex text-yellow-400">
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-fill"></i>
+                      </div>
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-fill"></i>
+                      </div>
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-fill"></i>
+                      </div>
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-fill"></i>
+                      </div>
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-fill"></i>
+                      </div>
+                    </div>
+                    <span class="text-xs text-gray-500 ml-1">(56 reviews)</span>
+                  </div>
+                  <p class="text-gray-700 mb-6">An epic space adventure that follows Captain Elara Voss and her crew as they discover an ancient alien artifact that could change the course of human history. As they unravel its secrets, they become targets of powerful forces intent on controlling the technology.</p>
+                  <div class="flex flex-wrap gap-2 mb-6">
+                    <span class="px-3 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">Science Fiction</span>
+                    <span class="px-3 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">Adventure</span>
+                    <span class="px-3 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">Space Opera</span>
+                  </div>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                  <button class="px-6 py-2.5 bg-primary text-white font-medium rounded-button shadow-sm hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary whitespace-nowrap flex items-center justify-center">
+                    <div class="w-5 h-5 flex items-center justify-center mr-2">
+                      <i class="ri-shopping-cart-line"></i>
+                    </div>
+                    Add to Cart
+                  </button>
+                  <button class="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-medium rounded-button shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary whitespace-nowrap flex items-center justify-center">
+                    <div class="w-5 h-5 flex items-center justify-center mr-2">
+                      <i class="ri-eye-line"></i>
+                    </div>
+                    Quick View
+                  </button>
+                  <button class="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-medium rounded-button shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary whitespace-nowrap flex items-center justify-center">
+                    <div class="w-5 h-5 flex items-center justify-center mr-2">
+                      <i class="ri-heart-line"></i>
+                    </div>
+                    Add to Wishlist
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Book 4 List View -->
+        <div class="book-card bg-white rounded-lg overflow-hidden shadow-sm">
+          <div class="flex flex-col md:flex-row">
+            <div class="md:w-1/4 relative">
+              <img src="https://readdy.ai/api/search-image?query=professional%252520book%252520cover%252520design%252520for%252520a%252520historical%252520fiction%252520novel%252520with%252520minimalist%252520style%25252C%252520clean%252520typography%25252C%252520subtle%252520warm%252520color%252520palette%25252C%252520on%252520plain%252520white%252520background%25252C%252520high%252520quality%252520product%252520photography&width=300&height=450&seq=4&orientation=portrait" alt="Book cover" class="w-full h-64 md:h-full object-cover object-top">
+              <div class="absolute top-2 right-2 bg-green-500 text-white text-xs font-bold px-2 py-1 rounded">NEW</div>
+            </div>
+            <div class="md:w-3/4 p-6">
+              <div class="flex flex-col h-full justify-between">
+                <div>
+                  <div class="flex justify-between items-start">
+                    <div>
+                      <h3 class="text-xl font-semibold text-gray-900 mb-1">Whispers of History</h3>
+                      <p class="text-sm text-gray-600 mb-2">by Sarah Williams</p>
+                    </div>
+                    <span class="text-xl font-bold text-gray-900">$19.95</span>
+                  </div>
+                  <div class="flex items-center mb-4">
+                    <div class="flex text-yellow-400">
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-fill"></i>
+                      </div>
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-fill"></i>
+                      </div>
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-fill"></i>
+                      </div>
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-half-fill"></i>
+                      </div>
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-line"></i>
+                      </div>
+                    </div>
+                    <span class="text-xs text-gray-500 ml-1">(19 reviews)</span>
+                  </div>
+                  <p class="text-gray-700 mb-6">A sweeping historical saga set in 19th century England, following the life of Eleanor Harrington as she navigates love, loss, and societal expectations. When a mysterious stranger arrives with connections to her family's past, Eleanor must uncover long-buried secrets.</p>
+                  <div class="flex flex-wrap gap-2 mb-6">
+                    <span class="px-3 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">Historical Fiction</span>
+                    <span class="px-3 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">Romance</span>
+                    <span class="px-3 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">Drama</span>
+                  </div>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                  <button class="px-6 py-2.5 bg-primary text-white font-medium rounded-button shadow-sm hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary whitespace-nowrap flex items-center justify-center">
+                    <div class="w-5 h-5 flex items-center justify-center mr-2">
+                      <i class="ri-shopping-cart-line"></i>
+                    </div>
+                    Add to Cart
+                  </button>
+                  <button class="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-medium rounded-button shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary whitespace-nowrap flex items-center justify-center">
+                    <div class="w-5 h-5 flex items-center justify-center mr-2">
+                      <i class="ri-eye-line"></i>
+                    </div>
+                    Quick View
+                  </button>
+                  <button class="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-medium rounded-button shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary whitespace-nowrap flex items-center justify-center">
+                    <div class="w-5 h-5 flex items-center justify-center mr-2">
+                      <i class="ri-heart-line"></i>
+                    </div>
+                    Add to Wishlist
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Book 5 List View -->
+        <div class="book-card bg-white rounded-lg overflow-hidden shadow-sm">
+          <div class="flex flex-col md:flex-row">
+            <div class="md:w-1/4 relative">
+              <img src="https://readdy.ai/api/search-image?query=professional%252520book%252520cover%252520design%252520for%252520a%252520self-help%252520book%252520with%252520minimalist%252520style%25252C%252520clean%252520typography%25252C%252520subtle%252520green%252520color%252520palette%25252C%252520on%252520plain%252520white%252520background%25252C%252520high%252520quality%252520product%252520photography&width=300&height=450&seq=5&orientation=portrait" alt="Book cover" class="w-full h-64 md:h-full object-cover object-top">
+            </div>
+            <div class="md:w-3/4 p-6">
+              <div class="flex flex-col h-full justify-between">
+                <div>
+                  <div class="flex justify-between items-start">
+                    <div>
+                      <h3 class="text-xl font-semibold text-gray-900 mb-1">Mindful Living</h3>
+                      <p class="text-sm text-gray-600 mb-2">by Jennifer Parker</p>
+                    </div>
+                    <span class="text-xl font-bold text-gray-900">$16.99</span>
+                  </div>
+                  <div class="flex items-center mb-4">
+                    <div class="flex text-yellow-400">
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-fill"></i>
+                      </div>
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-fill"></i>
+                      </div>
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-fill"></i>
+                      </div>
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-fill"></i>
+                      </div>
+                      <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-star-line"></i>
+                      </div>
+                    </div>
+                    <span class="text-xs text-gray-500 ml-1">(34 reviews)</span>
+                  </div>
+                  <p class="text-gray-700 mb-6">Discover the transformative power of mindfulness in this practical guide to living with greater awareness, balance, and joy. Learn evidence-based techniques for reducing stress, improving focus, and cultivating a deeper connection with yourself and others.</p>
+                  <div class="flex flex-wrap gap-2 mb-6">
+                    <span class="px-3 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">Self-Help</span>
+                    <span class="px-3 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">Mindfulness</span>
+                    <span class="px-3 py-1 bg-gray-100 text-gray-800 text-xs rounded-full">Psychology</span>
+                  </div>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                  <button class="px-6 py-2.5 bg-primary text-white font-medium rounded-button shadow-sm hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary whitespace-nowrap flex items-center justify-center">
+                    <div class="w-5 h-5 flex items-center justify-center mr-2">
+                      <i class="ri-shopping-cart-line"></i>
+                    </div>
+                    Add to Cart
+                  </button>
+                  <button class="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-medium rounded-button shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary whitespace-nowrap flex items-center justify-center">
+                    <div class="w-5 h-5 flex items-center justify-center mr-2">
+                      <i class="ri-eye-line"></i>
+                    </div>
+                    Quick View
+                  </button>
+                  <button class="px-6 py-2.5 bg-white border border-gray-300 text-gray-700 font-medium rounded-button shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary whitespace-nowrap flex items-center justify-center">
+                    <div class="w-5 h-5 flex items-center justify-center mr-2">
+                      <i class="ri-heart-line"></i>
+                    </div>
+                    Add to Wishlist
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="bg-white rounded-lg shadow-sm p-6 mt-6">
+        <div class="flex flex-col sm:flex-row justify-between items-center">
+          <div class="flex items-center mb-4 sm:mb-0">
+            <span class="text-sm text-gray-700 mr-4">Show</span>
+            <div class="relative">
+              <select class="appearance-none bg-white border border-gray-300 rounded-button py-2 pl-3 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+                <option>12</option>
+                <option>24</option>
+                <option>36</option>
+              </select>
+              <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                <div class="w-4 h-4 flex items-center justify-center">
+                  <i class="ri-arrow-down-s-line"></i>
+                </div>
+              </div>
+            </div>
+            <span class="text-sm text-gray-700 ml-4">per page</span>
+          </div>
+          <div class="flex items-center">
+            <button class="p-2 rounded-l-button border border-gray-300 bg-white text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed">
+              <div class="w-5 h-5 flex items-center justify-center">
+                <i class="ri-arrow-left-s-line"></i>
+              </div>
+            </button>
+            <button class="p-2 border-t border-b border-gray-300 bg-primary text-white hover:bg-primary/90">
+              <div class="w-5 h-5 flex items-center justify-center">1</div>
+            </button>
+            <button class="p-2 border-t border-b border-gray-300 bg-white text-gray-700 hover:bg-gray-50">
+              <div class="w-5 h-5 flex items-center justify-center">2</div>
+            </button>
+            <button class="p-2 border-t border-b border-gray-300 bg-white text-gray-700 hover:bg-gray-50">
+              <div class="w-5 h-5 flex items-center justify-center">3</div>
+            </button>
+            <button class="p-2 border-t border-b border-gray-300 bg-white text-gray-700 hover:bg-gray-50">
+              <div class="w-5 h-5 flex items-center justify-center">4</div>
+            </button>
+            <button class="p-2 border-t border-b border-gray-300 bg-white text-gray-700 hover:bg-gray-50">
+              <div class="w-5 h-5 flex items-center justify-center">5</div>
+            </button>
+            <button class="p-2 rounded-r-button border border-gray-300 bg-white text-gray-700 hover:bg-gray-50">
+              <div class="w-5 h-5 flex items-center justify-center">
+                <i class="ri-arrow-right-s-line"></i>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile Filter Drawer -->
+<div id="filter-drawer" class="filter-drawer">
+  <div class="filter-drawer-content p-6">
+    <div class="flex justify-between items-center mb-6">
+      <h3 class="text-lg font-semibold text-gray-900">Filters</h3>
+      <button id="close-filter" class="text-gray-500 hover:text-gray-700">
+        <div class="w-6 h-6 flex items-center justify-center">
+          <i class="ri-close-line"></i>
+        </div>
+      </button>
+    </div>
+
+    <!-- Categories Filter -->
+    <div class="mb-6">
+      <h4 class="text-sm font-medium text-gray-900 mb-3">Categories</h4>
+      <div class="space-y-2">
+        <label class="custom-checkbox flex items-center">
+          <input type="checkbox" checked>
+          <span class="checkmark"></span>
+          <span class="ml-2 text-sm text-gray-700">Fiction (245)</span>
+        </label>
+        <label class="custom-checkbox flex items-center">
+          <input type="checkbox">
+          <span class="checkmark"></span>
+          <span class="ml-2 text-sm text-gray-700">Non-Fiction (187)</span>
+        </label>
+        <label class="custom-checkbox flex items-center">
+          <input type="checkbox">
+          <span class="checkmark"></span>
+          <span class="ml-2 text-sm text-gray-700">Science Fiction (98)</span>
+        </label>
+        <label class="custom-checkbox flex items-center">
+          <input type="checkbox">
+          <span class="checkmark"></span>
+          <span class="ml-2 text-sm text-gray-700">Mystery (124)</span>
+        </label>
+        <label class="custom-checkbox flex items-center">
+          <input type="checkbox">
+          <span class="checkmark"></span>
+          <span class="ml-2 text-sm text-gray-700">Romance (112)</span>
+        </label>
+        <label class="custom-checkbox flex items-center">
+          <input type="checkbox">
+          <span class="checkmark"></span>
+          <span class="ml-2 text-sm text-gray-700">Biography (76)</span>
+        </label>
+      </div>
+      <button class="text-sm text-primary hover:text-primary/80 mt-2">Show more</button>
+    </div>
+
+    <!-- Price Range Filter -->
+    <div class="mb-6">
+      <h4 class="text-sm font-medium text-gray-900 mb-3">Price Range</h4>
+      <div class="mb-4">
+        <input type="range" min="0" max="100" value="75" class="w-full" id="mobile-price-range">
+      </div>
+      <div class="flex items-center justify-between">
+        <div class="w-1/2 pr-2">
+          <label class="text-xs text-gray-500 mb-1 block">Min</label>
+          <input type="number" value="0" min="0" max="100" class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+        </div>
+        <div class="w-1/2 pl-2">
+          <label class="text-xs text-gray-500 mb-1 block">Max</label>
+          <input type="number" value="75" min="0" max="100" class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+        </div>
+      </div>
+    </div>
+
+    <!-- Rating Filter -->
+    <div class="mb-6">
+      <h4 class="text-sm font-medium text-gray-900 mb-3">Rating</h4>
+      <div class="space-y-2">
+        <label class="custom-checkbox flex items-center">
+          <input type="checkbox">
+          <span class="checkmark"></span>
+          <div class="ml-2 flex items-center">
+            <div class="flex text-yellow-400">
+              <div class="w-4 h-4 flex items-center justify-center">
+                <i class="ri-star-fill"></i>
+              </div>
+              <div class="w-4 h-4 flex items-center justify-center">
+                <i class="ri-star-fill"></i>
+              </div>
+              <div class="w-4 h-4 flex items-center justify-center">
+                <i class="ri-star-fill"></i>
+              </div>
+              <div class="w-4 h-4 flex items-center justify-center">
+                <i class="ri-star-fill"></i>
+              </div>
+              <div class="w-4 h-4 flex items-center justify-center">
+                <i class="ri-star-fill"></i>
+              </div>
+            </div>
+            <span class="text-sm text-gray-700 ml-1">(86)</span>
+          </div>
+        </label>
+        <label class="custom-checkbox flex items-center">
+          <input type="checkbox" checked>
+          <span class="checkmark"></span>
+          <div class="ml-2 flex items-center">
+            <div class="flex text-yellow-400">
+              <div class="w-4 h-4 flex items-center justify-center">
+                <i class="ri-star-fill"></i>
+              </div>
+              <div class="w-4 h-4 flex items-center justify-center">
+                <i class="ri-star-fill"></i>
+              </div>
+              <div class="w-4 h-4 flex items-center justify-center">
+                <i class="ri-star-fill"></i>
+              </div>
+              <div class="w-4 h-4 flex items-center justify-center">
+                <i class="ri-star-fill"></i>
+              </div>
+              <div class="w-4 h-4 flex items-center justify-center">
+                <i class="ri-star-line"></i>
+              </div>
+            </div>
+            <span class="text-sm text-gray-700 ml-1">(143)</span>
+          </div>
+        </label>
+        <label class="custom-checkbox flex items-center">
+          <input type="checkbox">
+          <span class="checkmark"></span>
+          <div class="ml-2 flex items-center">
+            <div class="flex text-yellow-400">
+              <div class="w-4 h-4 flex items-center justify-center">
+                <i class="ri-star-fill"></i>
+              </div>
+              <div class="w-4 h-4 flex items-center justify-center">
+                <i class="ri-star-fill"></i>
+              </div>
+              <div class="w-4 h-4 flex items-center justify-center">
+                <i class="ri-star-fill"></i>
+              </div>
+              <div class="w-4 h-4 flex items-center justify-center">
+                <i class="ri-star-line"></i>
+              </div>
+              <div class="w-4 h-4 flex items-center justify-center">
+                <i class="ri-star-line"></i>
+              </div>
+            </div>
+            <span class="text-sm text-gray-700 ml-1">(218)</span>
+          </div>
+        </label>
+        <label class="custom-checkbox flex items-center">
+          <input type="checkbox">
+          <span class="checkmark"></span>
+          <div class="ml-2 flex items-center">
+            <div class="flex text-yellow-400">
+              <div class="w-4 h-4 flex items-center justify-center">
+                <i class="ri-star-fill"></i>
+              </div>
+              <div class="w-4 h-4 flex items-center justify-center">
+                <i class="ri-star-fill"></i>
+              </div>
+              <div class="w-4 h-4 flex items-center justify-center">
+                <i class="ri-star-line"></i>
+              </div>
+              <div class="w-4 h-4 flex items-center justify-center">
+                <i class="ri-star-line"></i>
+              </div>
+              <div class="w-4 h-4 flex items-center justify-center">
+                <i class="ri-star-line"></i>
+              </div>
+            </div>
+            <span class="text-sm text-gray-700 ml-1">(97)</span>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <!-- Authors Filter -->
+    <div class="mb-6">
+      <h4 class="text-sm font-medium text-gray-900 mb-3">Authors</h4>
+      <div class="space-y-2">
+        <label class="custom-checkbox flex items-center">
+          <input type="checkbox">
+          <span class="checkmark"></span>
+          <span class="ml-2 text-sm text-gray-700">J.K. Rowling (24)</span>
+        </label>
+        <label class="custom-checkbox flex items-center">
+          <input type="checkbox" checked>
+          <span class="checkmark"></span>
+          <span class="ml-2 text-sm text-gray-700">Stephen King (36)</span>
+        </label>
+        <label class="custom-checkbox flex items-center">
+          <input type="checkbox">
+          <span class="checkmark"></span>
+          <span class="ml-2 text-sm text-gray-700">James Patterson (29)</span>
+        </label>
+        <label class="custom-checkbox flex items-center">
+          <input type="checkbox">
+          <span class="checkmark"></span>
+          <span class="ml-2 text-sm text-gray-700">Danielle Steel (18)</span>
+        </label>
+        <label class="custom-checkbox flex items-center">
+          <input type="checkbox">
+          <span class="checkmark"></span>
+          <span class="ml-2 text-sm text-gray-700">Colleen Hoover (15)</span>
+        </label>
+      </div>
+      <button class="text-sm text-primary hover:text-primary/80 mt-2">Show more</button>
+    </div>
+
+    <div class="flex flex-col gap-3">
+      <button class="w-full py-2.5 bg-primary text-white font-medium rounded-button shadow-sm hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary whitespace-nowrap">Apply Filters</button>
+      <button id="reset-mobile-filters" class="w-full py-2.5 bg-white border border-gray-300 text-gray-700 font-medium rounded-button shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary whitespace-nowrap">Reset All</button>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-white border-t border-gray-200 mt-12">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div>
+        <a href="https://readdy.ai/home/6111a448-234d-4853-964e-e5d0911cbfb2/17e706c1-b8ec-4057-bdfe-f918382e6fe2" data-readdy="true" class="text-2xl font-['Pacifico'] text-primary">logo</a>
+        <p class="mt-4 text-gray-600">Your trusted online bookstore with a vast collection of books across all genres.</p>
+        <div class="flex space-x-4 mt-6">
+          <a href="#" class="text-gray-400 hover:text-primary">
+            <div class="w-6 h-6 flex items-center justify-center">
+              <i class="ri-facebook-fill"></i>
+            </div>
+          </a>
+          <a href="#" class="text-gray-400 hover:text-primary">
+            <div class="w-6 h-6 flex items-center justify-center">
+              <i class="ri-twitter-fill"></i>
+            </div>
+          </a>
+          <a href="#" class="text-gray-400 hover:text-primary">
+            <div class="w-6 h-6 flex items-center justify-center">
+              <i class="ri-instagram-fill"></i>
+            </div>
+          </a>
+          <a href="#" class="text-gray-400 hover:text-primary">
+            <div class="w-6 h-6 flex items-center justify-center">
+              <i class="ri-pinterest-fill"></i>
+            </div>
+          </a>
+        </div>
+      </div>
+      <div>
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Explore</h3>
+        <ul class="space-y-3">
+          <li><a href="https://readdy.ai/home/6111a448-234d-4853-964e-e5d0911cbfb2/17e706c1-b8ec-4057-bdfe-f918382e6fe2" data-readdy="true" class="text-gray-600 hover:text-primary">Home</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-primary">Categories</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-primary">New Releases</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-primary">Best Sellers</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-primary">Special Offers</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Customer Service</h3>
+        <ul class="space-y-3">
+          <li><a href="#" class="text-gray-600 hover:text-primary">Contact Us</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-primary">FAQs</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-primary">Shipping Policy</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-primary">Returns & Refunds</a></li>
+          <li><a href="#" class="text-gray-600 hover:text-primary">Privacy Policy</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">Contact</h3>
+        <ul class="space-y-3">
+          <li class="flex items-start">
+            <div class="w-5 h-5 flex items-center justify-center text-primary mt-0.5 mr-2">
+              <i class="ri-map-pin-line"></i>
+            </div>
+            <span class="text-gray-600">123 Book Street, Reading City, RC 12345</span>
+          </li>
+          <li class="flex items-center">
+            <div class="w-5 h-5 flex items-center justify-center text-primary mr-2">
+              <i class="ri-phone-line"></i>
+            </div>
+            <span class="text-gray-600">+1 (555) 123-4567</span>
+          </li>
+          <li class="flex items-center">
+            <div class="w-5 h-5 flex items-center justify-center text-primary mr-2">
+              <i class="ri-mail-line"></i>
+            </div>
+            <span class="text-gray-600">info@bookstore.com</span>
+          </li>
+        </ul>
+        <div class="mt-6">
+          <h4 class="text-sm font-semibold text-gray-900 mb-3">We Accept</h4>
+          <div class="flex space-x-3">
+            <div class="w-8 h-5 flex items-center justify-center text-gray-400">
+              <i class="ri-visa-fill ri-lg"></i>
+            </div>
+            <div class="w-8 h-5 flex items-center justify-center text-gray-400">
+              <i class="ri-mastercard-fill ri-lg"></i>
+            </div>
+            <div class="w-8 h-5 flex items-center justify-center text-gray-400">
+              <i class="ri-paypal-fill ri-lg"></i>
+            </div>
+            <div class="w-8 h-5 flex items-center justify-center text-gray-400">
+              <i class="ri-apple-fill ri-lg"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="border-t border-gray-200 mt-12 pt-8 flex flex-col md:flex-row justify-between items-center">
+      <p class="text-gray-500 text-sm">© 2025 Online Bookstore. All rights reserved.</p>
+      <div class="flex space-x-6 mt-4 md:mt-0">
+        <a href="#" class="text-gray-500 hover:text-gray-700 text-sm">Terms of Service</a>
+        <a href="#" class="text-gray-500 hover:text-gray-700 text-sm">Privacy Policy</a>
+        <a href="#" class="text-gray-500 hover:text-gray-700 text-sm">Cookie Policy</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Mobile menu toggle
+    const mobileMenuButton = document.querySelector('button[aria-label="Menu"]');
+    if (mobileMenuButton) {
+      mobileMenuButton.addEventListener('click', function() {
+        const mobileMenu = document.querySelector('.mobile-menu');
+        if (mobileMenu) {
+          mobileMenu.classList.toggle('hidden');
+        }
+      });
+    }
+
+    // Grid/List view toggle
+    const gridViewButton = document.getElementById('grid-view');
+    const listViewButton = document.getElementById('list-view');
+    const gridViewContainer = document.getElementById('grid-view-container');
+    const listViewContainer = document.getElementById('list-view-container');
+
+    gridViewButton.addEventListener('click', function() {
+      gridViewContainer.classList.remove('hidden');
+      listViewContainer.classList.add('hidden');
+      gridViewButton.classList.add('bg-white', 'shadow-sm');
+      listViewButton.classList.remove('bg-white', 'shadow-sm');
+      gridViewButton.querySelector('div').classList.add('text-gray-700');
+      gridViewButton.querySelector('div').classList.remove('text-gray-500');
+      listViewButton.querySelector('div').classList.add('text-gray-500');
+      listViewButton.querySelector('div').classList.remove('text-gray-700');
+    });
+
+    listViewButton.addEventListener('click', function() {
+      gridViewContainer.classList.add('hidden');
+      listViewContainer.classList.remove('hidden');
+      listViewButton.classList.add('bg-white', 'shadow-sm');
+      gridViewButton.classList.remove('bg-white', 'shadow-sm');
+      listViewButton.querySelector('div').classList.add('text-gray-700');
+      listViewButton.querySelector('div').classList.remove('text-gray-500');
+      gridViewButton.querySelector('div').classList.add('text-gray-500');
+      gridViewButton.querySelector('div').classList.remove('text-gray-700');
+    });
+
+    // Mobile filter drawer
+    const mobileFilterButton = document.getElementById('mobile-filter-button');
+    const filterDrawer = document.getElementById('filter-drawer');
+    const closeFilterButton = document.getElementById('close-filter');
+
+    mobileFilterButton.addEventListener('click', function() {
+      filterDrawer.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    });
+
+    closeFilterButton.addEventListener('click', function() {
+      filterDrawer.classList.remove('open');
+      document.body.style.overflow = '';
+    });
+
+    filterDrawer.addEventListener('click', function(e) {
+      if (e.target === filterDrawer) {
+        filterDrawer.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+    });
+
+    // Reset filters
+    const resetFiltersButton = document.getElementById('reset-filters');
+    const resetMobileFiltersButton = document.getElementById('reset-mobile-filters');
+
+    function resetFilters() {
+      const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+      checkboxes.forEach(checkbox => {
+        checkbox.checked = false;
+      });
+
+      const rangeInputs = document.querySelectorAll('input[type="range"]');
+      rangeInputs.forEach(range => {
+        range.value = 0;
+      });
+
+      const numberInputs = document.querySelectorAll('input[type="number"]');
+      numberInputs.forEach((input, index) => {
+        if (index % 2 === 0) {
+          input.value = 0;
+        } else {
+          input.value = 100;
+        }
+      });
+    }
+
+    resetFiltersButton.addEventListener('click', resetFilters);
+    resetMobileFiltersButton.addEventListener('click', resetFilters);
+  });
+</script>
+</body>
+</html>

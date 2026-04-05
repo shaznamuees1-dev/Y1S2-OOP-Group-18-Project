@@ -1,0 +1,14 @@
+{
+  "cart_id": "CART_ID",
+  "item_count": "2",
+  "items": {
+    "1": {
+      "item_id": "ITEM_ID",
+      "qty": "QTY"
+    },
+    "2": {
+      "item_id": "ITEM_ID",
+      "qty": "QTY"
+    }
+  }
+}

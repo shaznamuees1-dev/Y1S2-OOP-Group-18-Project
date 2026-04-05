@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Cart</title>
+    <!-- Bootstrap CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .cart-item img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+        }
+        .cart-item {
+            align-items: center;
+        }
+        .cart-actions {
+            margin-top: 20px;
+        }
+        .cart-total {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header-container">
+    <!-- Header.html: Modular Header Component with Colored Buttons and White Text -->
+
+    <!-- Bootstrap CSS (if not already present) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        /* Custom header button styles for colored backgrounds and white text */
+        .header-btn {
+            color: #fff !important;
+        }
+        #cart-btn { background-color: #0d6efd; border-color: #0d6efd; }
+        #login-btn { background-color: #198754; border-color: #198754; }
+        #register-btn { background-color: #0d6efd; border-color: #0d6efd; }
+        #account-btn { background-color: #0dcaf0; border-color: #0dcaf0; color: #fff !important; }
+        #logout-btn { background-color: #dc3545; border-color: #dc3545; }
+        #cart-btn:hover, #register-btn:hover, #login-btn:hover, #account-btn:hover, #logout-btn:hover {
+            opacity: 0.85;
+        }
+    </style>
+
+    <header id="main-header"></header>
+
+    <script>
+        // Modular Header Rendering Function
+        function renderHeader() {
+            const header = document.getElementById('main-header');
+            header.innerHTML = `
+    <nav class="navbar navbar-expand-lg navbar-light bg-light px-4">
+      <a class="navbar-brand" href="/">Pusthaka</a>
+      <div class="collapse navbar-collapse">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0" id="header-buttons">
+          <li class="nav-item">
+            <button class="btn header-btn mx-1" id="cart-btn">Cart</button>
+          </li>
+          <li class="nav-item" id="login-item">
+            <button class="btn header-btn mx-1" id="login-btn">Login</button>
+          </li>
+          <li class="nav-item" id="register-item">
+            <button class="btn header-btn mx-1" id="register-btn">Register</button>
+          </li>
+          <li class="nav-item d-none" id="account-item">
+            <button class="btn header-btn mx-1" id="account-btn">My Account</button>
+          </li>
+          <li class="nav-item d-none" id="logout-item">
+            <button class="btn header-btn mx-1" id="logout-btn">Logout</button>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  `;
+
+            // Button event listeners
+            document.getElementById('cart-btn').onclick = () => location.href = '/cart';
+            document.getElementById('login-btn').onclick = () => location.href = '/customerlogin';
+            document.getElementById('register-btn').onclick = () => location.href = '/register';
+            document.getElementById('account-btn').onclick = () => location.href = '/myaccount';
+            document.getElementById('logout-btn').onclick = () => {
+                fetch('/logout', { method: 'GET', credentials: 'include' })
+                    .then(() => location.reload());
+            };
+
+            // Check login status
+            fetch('/checklogin', { method: 'GET', credentials: 'include' })
+                .then(res => res.text())
+                .then(status => {
+                    if (status.trim() === 'customer') {
+                        // Hide Login/Register, show Account/Logout
+                        document.getElementById('login-item').classList.add('d-none');
+                        document.getElementById('register-item').classList.add('d-none');
+                        document.getElementById('account-item').classList.remove('d-none');
+                        document.getElementById('logout-item').classList.remove('d-none');
+                    } else {
+                        // Show Login/Register, hide Account/Logout
+                        document.getElementById('login-item').classList.remove('d-none');
+                        document.getElementById('register-item').classList.remove('d-none');
+                        document.getElementById('account-item').classList.add('d-none');
+                        document.getElementById('logout-item').classList.add('d-none');
+                    }
+                });
+        }
+
+        // Call renderHeader() on page load
+        document.addEventListener('DOMContentLoaded', renderHeader);
+    </script>
+</div>
+
+<div class="container my-5">
+    <h1 class="mb-4">Your Cart</h1>
+    <div id="cart-container"></div>
+    <div class="cart-total h4 mt-4" id="cart-total"></div>
+    <div class="cart-actions mt-4">
+        <button id="back-to-home" class="btn btn-secondary me-2">Back to Home</button>
+        <button id="checkout" class="btn btn-primary">Checkout</button>
+    </div>
+</div>
+
+<!-- Bootstrap JS (optional, for some components) -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Function to fetch cart items
+    function fetchCart() {
+        fetch('/api/cart/getcart')
+            .then(response => response.json())
+            .then(data => renderCart(data))
+            .catch(error => console.error('Error fetching cart:', error));
+    }
+
+    // Function to render cart items and display the total
+    function renderCart(data) {
+        const cart = data; // Entire response is the cart object
+        const total = data.order.total; // Accessing the total from the "order" field
+        const cartContainer = document.getElementById('cart-container');
+        const cartTotal = document.getElementById('cart-total');
+
+        cartContainer.innerHTML = ''; // Clear previous cart content
+        cartTotal.innerHTML = ''; // Clear previous total
+
+        let hasItems = false;
+        // Loop through the cart items (excluding the "order" field)
+        for (const key in cart) {
+            if (cart.hasOwnProperty(key) && key !== "order") {
+                hasItems = true;
+                const item = cart[key];
+
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item card mb-3 p-3 d-flex flex-row gap-3 align-items-center shadow-sm';
+
+                cartItem.innerHTML = `
+                    <img src="${item.image_url}" alt="${item.item_name}" class="rounded">
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold">${item.item_name}</div>
+                        <div class="text-secondary small">Price: <span class="fw-bold text-dark">LKR ${item.price}</span></div>
+                        <div class="text-secondary small">Quantity: <span class="fw-bold text-dark">${item.qty}</span></div>
+                    </div>
+                    <button class="btn btn-danger btn-sm ms-auto" onclick="removeItem('${item.item_id}')">Remove</button>
+                `;
+                cartContainer.appendChild(cartItem);
+            }
+        }
+
+        if (!hasItems) {
+            cartContainer.innerHTML = `<div class="alert alert-info text-center">Your cart is empty.</div>`;
+            cartTotal.innerHTML = '';
+        } else {
+            // Display the total amount
+            cartTotal.innerHTML = `Total: LKR ${total}`;
+        }
+    }
+
+    // Function to remove a cart item
+    function removeItem(itemId) {
+        fetch(`/api/cart/deleteitem?item_id=${itemId}`)
+            .then(() => fetchCart()) // Refresh the cart
+            .catch(error => console.error('Error removing item:', error));
+    }
+
+    // Add event listener for "Back to Home" button
+    document.getElementById('back-to-home').addEventListener('click', () => {
+        window.location.href = '/';
+    });
+
+    // Add event listener for "Checkout" button
+    document.getElementById('checkout').addEventListener('click', () => {
+        // Perform a non-AJAX GET request to the checkout endpoint
+        window.location.href = '/api/cart/checkout';
+    });
+
+    // Fetch and render cart on page load
+    fetchCart();
+</script>
+</body>
+</html>

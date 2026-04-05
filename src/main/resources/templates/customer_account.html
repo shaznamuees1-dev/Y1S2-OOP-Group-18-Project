@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px 0;
+            height: 100vh;
+            position: fixed;
+        }
+
+        .sidebar-header {
+            padding: 0 20px 20px 20px;
+            border-bottom: 1px solid #34495e;
+            text-align: center;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 20px 0;
+        }
+
+        .sidebar-menu li {
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .sidebar-menu li:hover, .sidebar-menu li.active {
+            background-color: #34495e;
+        }
+
+        .sidebar-menu li.active {
+            border-left: 5px solid #3498db;
+        }
+
+        .content-container {
+            flex: 1;
+            margin-left: 250px;
+            padding: 20px;
+            width: calc(100% - 250px);
+        }
+
+        .content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Table styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 16px;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f4f4f4;
+            font-weight: bold;
+        }
+
+        /* Form styles */
+        form {
+            background-color: #f8f8f8;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="email"],
+        input[type="tel"],
+        select {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        button, .button {
+            background-color: #3498db;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover, .button:hover {
+            background-color: #2980b9;
+        }
+
+        .delete-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        #responseMessage {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+
+        .logout-container {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            text-align: center;
+        }
+
+        #logoutBtn {
+            width: 90%;
+            margin: 0 auto;
+            background-color: #e74c3c;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        #logoutBtn:hover {
+            background-color: #c0392b;
+        }
+
+        /* Back to home button styles */
+        #backToHomeBtn {
+            width: 90%;
+            margin: 0 auto 12px auto;
+            background-color: #3498db;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            display: block;
+        }
+        #backToHomeBtn:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+<body>
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <h2>My Account</h2>
+    </div>
+    <ul class="sidebar-menu">
+        <li data-target="dashboard" class="active">Dashboard</li>
+        <li data-target="orders">Manage Orders</li>
+        <li data-target="change-details">Change Details</li>
+        <li data-target="change-password">Change Password</li>
+    </ul>
+    <div class="logout-container">
+        <button id="backToHomeBtn" class="button" style="background-color: #3498db; color: white;">Back to home</button>
+        <button id="logoutBtn" class="button">Logout</button>
+    </div>
+</div>
+
+<!-- Main Content Area -->
+<div class="content-container">
+    <!-- Dashboard -->
+    <div id="dashboard" class="content active">
+        <h1 id="dashboardWelcome">Welcome</h1>
+        <div style="margin-top: 20px; display: flex; gap: 20px;">
+            <div style="flex: 1; background-color: #2ecc71; color: white; padding: 20px; border-radius: 5px; text-align: center;">
+                <h2 id="ordersCount">0</h2>
+                <p>Total Orders</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Orders -->
+    <div id="orders" class="content">
+        <h1>Orders List</h1>
+        <table>
+            <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Order Date</th>
+                <th>Status</th>
+                <th>Payment Status</th>
+            </tr>
+            </thead>
+            <tbody id="order-table-body">
+            <!-- order rows will be populated here -->
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Change Password -->
+    <div id="change-password" class="content">
+        <h1>Change Password</h1>
+        <form id="changePasswordForm">
+            <div class="form-group">
+                <label for="currentPassword">Current Password</label>
+                <input type="password" id="currentPassword" name="currentPassword" required>
+            </div>
+            <div class="form-group">
+                <label for="newPassword">New Password</label>
+                <input type="password" id="newPassword" name="newPassword" required>
+            </div>
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" required>
+            </div>
+            <button type="button" id="changePasswordBtn">Submit</button>
+        </form>
+        <div id="responseMessage"></div>
+    </div>
+
+    <div id="change-details" class="content">
+        <h1>Change Details</h1>
+        <form id="changeDetailsForm">
+            <div class="form-group">
+                <label for="firstName">First Name</label>
+                <input type="text" id="firstName" name="firstName" required>
+            </div>
+            <div class="form-group">
+                <label for="lastName">Last Name</label>
+                <input type="text" id="lastName" name="lastName" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required readonly>
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone</label>
+                <input type="tel" id="phone" name="phone" required>
+            </div>
+            <div class="form-group">
+                <label for="address">Address</label>
+                <input type="text" id="address" name="address" required>
+            </div>
+            <button type="button" id="changeDetailsBtn">Submit</button>
+        </form>
+        <div id="changeDetailsResponse"></div>
+    </div>
+
+</div>
+
+<script>
+    // Navigation functionality
+    document.querySelectorAll('.sidebar-menu li').forEach(item => {
+        item.addEventListener('click', function() {
+            // Remove active class from all menu items and content sections
+            document.querySelectorAll('.sidebar-menu li').forEach(i => i.classList.remove('active'));
+            document.querySelectorAll('.content').forEach(section => section.classList.remove('active'));
+
+            // Add active class to clicked menu item
+            this.classList.add('active');
+
+            // Show corresponding content section
+            const target = this.getAttribute('data-target');
+            document.getElementById(target).classList.add('active');
+        });
+    });
+
+    // Orders functionality
+    async function fetchOrders() {
+        try {
+            const response = await fetch('/api/ma/vieworders'); // Replace with actual orders endpoint
+            const orders = await response.json();
+
+            const orderTableBody = document.getElementById('order-table-body');
+            orderTableBody.innerHTML = ''; // Clear existing rows
+            let count = 0;
+
+            for (const id in orders) {
+                count++;
+                const order = orders[id];
+                const capitalizedStatus = order.status?.charAt(0).toUpperCase() + order.status?.slice(1) || 'N/A';
+                const capitalizedPaymentStatus = order.payment_status?.charAt(0).toUpperCase() + order.payment_status?.slice(1) || 'N/A';
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+            <td>${order.order_ID || id}</td>
+            <td>${order.order_date || 'N/A'}</td>
+            <td>${capitalizedStatus}</td>
+            <td>${capitalizedPaymentStatus}</td>
+          `;
+                orderTableBody.appendChild(row);
+            }
+
+            // Update dashboard count
+            document.getElementById('ordersCount').textContent = count;
+        } catch (error) {
+            console.error('Error fetching orders:', error);
+        }
+    }
+
+
+    // Change password functionality
+    document.getElementById('changePasswordBtn').addEventListener('click', function() {
+        const currentPassword = document.getElementById('currentPassword').value;
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        const responseMessage = document.getElementById('responseMessage');
+
+        // Clear previous message
+        responseMessage.textContent = '';
+        responseMessage.className = '';
+
+        // Validate passwords
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            responseMessage.textContent = 'All fields are required.';
+            return;
+        }
+
+        // Validate passwords
+        if (newPassword !== confirmPassword) {
+            responseMessage.textContent = 'New password and confirm password do not match.';
+            return;
+        }
+
+        // Prepare data in URL-encoded format
+        const requestData = new URLSearchParams();
+        requestData.append('currentPassword', currentPassword);
+        requestData.append('newPassword', newPassword);
+
+        // Send AJAX POST request
+        fetch('/api/ma/changepassword', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: requestData.toString(), // Send data as URL-encoded string
+        })
+            .then(response => response.json())
+            .then(data => {
+                // Display API response
+                responseMessage.textContent = data.message;
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                responseMessage.textContent = 'An error occurred. Please try again later.';
+                responseMessage.className = 'error';
+            });
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', function() {
+        // Redirect to the logout endpoint or handle logout logic
+        window.location.href = '/logout'; // Replace with your actual logout endpoint
+    });
+
+    // Back to home button functionality
+    document.getElementById('backToHomeBtn').addEventListener('click', function() {
+        window.location.href = '/';
+    });
+
+    async function fetchCustomerDetails() {
+        try {
+            const response = await fetch('/api/ma/getcustomerdetails');
+            const customerDetails = await response.json();
+
+            document.getElementById('firstName').value = customerDetails.firstName || '';
+            document.getElementById('lastName').value = customerDetails.lastName || '';
+            document.getElementById('email').value = customerDetails.email || '';
+            document.getElementById('phone').value = customerDetails.phone || '';
+            document.getElementById('address').value = customerDetails.address || '';
+        } catch (error) {
+            console.error('Error fetching customer details:', error);
+        }
+    }
+
+    // Add this event listener for the "Change Details" form submission
+    document.getElementById('changeDetailsBtn').addEventListener('click', function () {
+        const form = document.getElementById('changeDetailsForm');
+        const responseElement = document.getElementById('changeDetailsResponse');
+
+        // Collect form data
+        const formData = new URLSearchParams();
+        formData.append('firstName', document.getElementById('firstName').value);
+        formData.append('lastName', document.getElementById('lastName').value);
+        formData.append('email', document.getElementById('email').value);
+        formData.append('phone', document.getElementById('phone').value);
+        formData.append('address', document.getElementById('address').value);
+
+        // Clear previous response message
+        responseElement.textContent = '';
+        responseElement.className = '';
+
+        // Send AJAX POST request
+        fetch('/api/ma/changeinfo', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: formData.toString(),
+        })
+            .then((response) => response.json())
+            .then((data) => {
+                // Display API response
+                responseElement.textContent = data.message || 'Details updated successfully.';
+                responseElement.className = data.success ? 'success' : 'error';
+            })
+            .catch((error) => {
+                console.error('Error:', error);
+                responseElement.textContent = 'An error occurred. Please try again later.';
+                responseElement.className = 'error';
+            });
+    });
+
+    async function fetchCustomerName() {
+        try {
+            const response = await fetch('/api/ma/getname');
+            const data = await response.json();
+
+            // Update the dashboard welcome message with the customer's name
+            const welcomeMessage = document.getElementById('dashboardWelcome');
+            welcomeMessage.textContent = `Welcome, ${data.name || ''}`;
+        } catch (error) {
+            console.error('Error fetching customer name:', error);
+        }
+    }
+
+    // Fetch data when the page loads
+    window.onload = function() {
+        fetchOrders();
+        fetchCustomerDetails();
+        fetchCustomerDetails();
+        fetchCustomerName();
+    };
+</script>
+</body>
+</html>

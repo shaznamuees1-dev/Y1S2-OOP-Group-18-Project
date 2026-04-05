@@ -1,0 +1,86 @@
+<div class="header-container">
+    <!-- Header.html: Modular Header Component with Colored Buttons and White Text -->
+
+    <!-- Bootstrap CSS (if not already present) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        /* Custom header button styles for colored backgrounds and white text */
+        .header-btn {
+            color: #fff !important;
+        }
+        #cart-btn { background-color: #0d6efd; border-color: #0d6efd; }
+        #login-btn { background-color: #198754; border-color: #198754; }
+        #register-btn { background-color: #0d6efd; border-color: #0d6efd; }
+        #account-btn { background-color: #0dcaf0; border-color: #0dcaf0; color: #fff !important; }
+        #logout-btn { background-color: #dc3545; border-color: #dc3545; }
+        #cart-btn:hover, #register-btn:hover, #login-btn:hover, #account-btn:hover, #logout-btn:hover {
+            opacity: 0.85;
+        }
+    </style>
+
+    <header id="main-header"></header>
+
+    <script>
+        // Modular Header Rendering Function
+        function renderHeader() {
+            const header = document.getElementById('main-header');
+            header.innerHTML = `
+    <nav class="navbar navbar-expand-lg navbar-light bg-light px-4">
+      <a class="navbar-brand" href="/">Pusthaka</a>
+      <div class="collapse navbar-collapse">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0" id="header-buttons">
+          <li class="nav-item">
+            <button class="btn header-btn mx-1" id="cart-btn">Cart</button>
+          </li>
+          <li class="nav-item" id="login-item">
+            <button class="btn header-btn mx-1" id="login-btn">Login</button>
+          </li>
+          <li class="nav-item" id="register-item">
+            <button class="btn header-btn mx-1" id="register-btn">Register</button>
+          </li>
+          <li class="nav-item d-none" id="account-item">
+            <button class="btn header-btn mx-1" id="account-btn">My Account</button>
+          </li>
+          <li class="nav-item d-none" id="logout-item">
+            <button class="btn header-btn mx-1" id="logout-btn">Logout</button>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  `;
+
+            // Button event listeners
+            document.getElementById('cart-btn').onclick = () => location.href = '/cart';
+            document.getElementById('login-btn').onclick = () => location.href = '/customerlogin';
+            document.getElementById('register-btn').onclick = () => location.href = '/register';
+            document.getElementById('account-btn').onclick = () => location.href = '/myaccount';
+            document.getElementById('logout-btn').onclick = () => {
+                fetch('/logout', { method: 'GET', credentials: 'include' })
+                    .then(() => location.reload());
+            };
+
+            // Check login status
+            fetch('/checklogin', { method: 'GET', credentials: 'include' })
+                .then(res => res.text())
+                .then(status => {
+                    if (status.trim() === 'customer') {
+                        // Hide Login/Register, show Account/Logout
+                        document.getElementById('login-item').classList.add('d-none');
+                        document.getElementById('register-item').classList.add('d-none');
+                        document.getElementById('account-item').classList.remove('d-none');
+                        document.getElementById('logout-item').classList.remove('d-none');
+                    } else {
+                        // Show Login/Register, hide Account/Logout
+                        document.getElementById('login-item').classList.remove('d-none');
+                        document.getElementById('register-item').classList.remove('d-none');
+                        document.getElementById('account-item').classList.add('d-none');
+                        document.getElementById('logout-item').classList.add('d-none');
+                    }
+                });
+        }
+
+        // Call renderHeader() on page load
+        document.addEventListener('DOMContentLoaded', renderHeader);
+    </script>
+</div>
